@@ -1,3 +1,4 @@
+
 {
   "name": "hand-armature",
   "private": true,
@@ -6,12 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "preview": "vite preview"
   },
   "devDependencies": {
-    "gh-pages": "^6.1.1",
     "vite": ">=4.3.9"
   },
   "dependencies": {
