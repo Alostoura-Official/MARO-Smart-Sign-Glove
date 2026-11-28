@@ -141,6 +141,9 @@ Supported Sign Recognition
 
 ```text
 📂 MARO-Smart-Sign-Glove
+├── 📂 .github
+│   └── 📂 workflows
+│       └── 📄 deploy-simulator.yml
 ├── 📂 assets
 │   ├── 📂 css
 │   │   ├── 🎨 pwa.css
@@ -176,10 +179,11 @@ Supported Sign Recognition
 │   ├── 📖 03_الذكاء_الاصطناعي_وخطة_التطوير.md
 │   ├── 📖 04_سجل_الاختبار_والصيانة.md
 │   ├── 📖 05_هيكل_المشروع.md
-│   └── 📖 06_دليل_التشغيل_دون_إنترنت.md
+│   ├── 📖 06_دليل_التشغيل_دون_إنترنت.md
+│   └── 🌐 scientific-poster.html
 ├── 📂 firmware
-│   ├── 📄 MARO_Smart_Sign_Glove.obj
-│   └── 📄 MARO_Smart_Sign_Glove.ino
+│   ├── 📄 MARO_Smart_Sign_Glove.ino
+│   └── 📄 MARO_Smart_Sign_Glove.obj
 ├── 📂 hardware
 │   ├── 📖 جدول_التوصيلات.md
 │   └── 📖 قائمة_المكونات.md
@@ -188,10 +192,29 @@ Supported Sign Recognition
 │   ├── 🖼️ صورة_الطالب_قائد_المشروع.png
 │   ├── 🖼️ نموذج_القفاز_المركب.png
 │   └── 🖼️ نموذج_القفاز_الموصلات_الفعلي.png
+├── 📂 simulator
+│   ├── 📂 assets
+│   │   ├── 🖼️ 0.png
+│   │   ├── 🖼️ 01.png
+│   │   ├── 🖼️ 2.png
+│   │   ├── 🖼️ 3.png
+│   │   ├── 🖼️ 4.png
+│   │   └── 🖼️ 5.png
+│   ├── 📂 public
+│   │   ├── 🖼️ 3.jpg
+│   │   ├── 📄 hand.glb
+│   │   ├── 🖼️ og.jpg
+│   │   └── 🖼️ twitter.jpg
+│   ├── 🌐 index.html
+│   ├── ⚙️ main.js
+│   ├── 🗃️ package.json
+│   ├── 🗃️ package-lock.json
+│   ├── 🎨 style.css
+│   └── ⚙️ vite.config.js
 ├── 🌐 index.html
-├── 🌐 offline.html
 ├── 📄 LICENSE
 ├── 📄 manifest.webmanifest
+├── 🌐 offline.html
 ├── 📖 README.md
 └── ⚙️ service-worker.js
 ```
