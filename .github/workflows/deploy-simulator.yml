@@ -37,28 +37,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'pnpm'
-          cache-dependency-path: 'simulator/pnpm-lock.yaml'
 
       - name: Install Simulator Dependencies
         run: |
           cd simulator
           rm -rf node_modules package-lock.json
-          pnpm install
+          npm install
+
+      - name: Force Install Linux Native Bindings
+        run: |
+          cd simulator
+          npm install --no-save @rolldown/binding-linux-x64-gnu lightningcss-linux-x64-gnu
 
       - name: Build Simulator
         run: |
           cd simulator
-          pnpm run build
+          npm run build
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -66,17 +64,14 @@ jobs:
       - name: Prepare Website
         run: |
           mkdir -p _site
-
           rsync -a \
             --exclude='.git' \
             --exclude='.github' \
             --exclude='simulator/node_modules' \
             --exclude='simulator/dist' \
             ./ _site/
-
           rm -rf _site/simulator
           mkdir -p _site/simulator
-
           cp -a simulator/dist/. _site/simulator/
 
       - name: Upload Pages Artifact
