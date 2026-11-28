@@ -1,5 +1,12 @@
+
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: '/hand-pose-simulator/',
+  base: '/MARO-Smart-Sign-Glove/simulator/',
+  publicDir: 'public',
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    assetsDir: 'build-assets'
+  }
 })
