@@ -41,19 +41,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: simulator/package-lock.json
+
+      - name: Upgrade npm to fix optional deps bug
+        run: npm install -g npm@11.3.0
 
       - name: Install Simulator Dependencies
         run: |
           cd simulator
           rm -rf node_modules package-lock.json
           npm install
-
-      - name: Ensure Linux Native Bindings
-        run: |
-          cd simulator
-          npm install --no-save @rolldown/binding-linux-x64-gnu lightningcss-linux-x64-gnu
 
       - name: Build Simulator
         run: npm run build --prefix simulator
