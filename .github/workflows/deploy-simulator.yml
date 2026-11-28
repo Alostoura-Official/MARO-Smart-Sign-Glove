@@ -1,0 +1,79 @@
+
+name: Deploy MARO and Hand Pose Simulator
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'simulator/**'
+      - 'assets/**'
+      - 'docs/**'
+      - 'hardware/**'
+      - 'firmware/**'
+      - 'diagrams/**'
+      - 'media/**'
+      - 'index.html'
+      - 'offline.html'
+      - 'manifest.webmanifest'
+      - 'service-worker.js'
+      - '.github/workflows/deploy-simulator.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: simulator/package-lock.json
+
+      - name: Install Simulator Dependencies
+        run: npm ci --prefix simulator
+
+      - name: Build Simulator
+        run: npm run build --prefix simulator
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare Website
+        run: |
+          mkdir -p _site
+
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='simulator/node_modules' \
+            --exclude='simulator/dist' \
+            ./ _site/
+
+          rm -rf _site/simulator
+          mkdir -p _site/simulator
+
+          cp -a simulator/dist/. _site/simulator/
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        uses: actions/deploy-pages@v4
