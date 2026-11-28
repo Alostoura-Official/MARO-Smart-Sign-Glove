@@ -203,7 +203,7 @@ const gltfLoader = new GLTFLoader()
 THREE.Cache.enabled = true
 
 gltfLoader.load(
-  'hand.glb',
+  './hand.glb',
   (gltf) => {
     scene.add(gltf.scene.children[0])
     setMaterials()
