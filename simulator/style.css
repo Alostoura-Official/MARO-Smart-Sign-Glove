@@ -273,7 +273,7 @@ footer a:hover { color: #10b981; border-color: #10b981; }
 #rock-on        { border-color: #ef4444; color: #ef4444; }
 #peace          { border-color: #f59e0b; color: #f59e0b; }
 #hang-loose     { border-color: #8b5cf6; color: #8b5cf6; }
-#fu             { border-color: #ec4899; color: #ec4899; }
+#fu             { border-color: #8b5cf6; color: #8b5cf6; }
 #vulcan-salute  { border-color: #06b6d4; color: #06b6d4; }
 #thumbs-up      { border-color: #22c55e; color: #22c55e; }
 #thumbs-down    { border-color: #dc2626; color: #dc2626; }
@@ -295,7 +295,7 @@ footer a:hover { color: #10b981; border-color: #10b981; }
 #rock-on:hover        { background: #ef4444; color: #fff; }
 #peace:hover          { background: #f59e0b; color: #fff; }
 #hang-loose:hover     { background: #8b5cf6; color: #fff; }
-#fu:hover             { background: #ec4899; color: #fff; }
+#fu:hover             { background: #8b5cf6; color: #fff; }
 #vulcan-salute:hover  { background: #06b6d4; color: #fff; }
 #thumbs-up:hover      { background: #22c55e; color: #fff; }
 #thumbs-down:hover    { background: #dc2626; color: #fff; }
