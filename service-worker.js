@@ -1,11 +1,13 @@
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.1.7"; 
+const CACHE_VERSION = "MARO-V1.1.8"; 
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
 
+
 /* =========================================================
    Application Files
+   MARO Smart Sign Glove - PWA App Shell
    ========================================================= */
 
 const APP_SHELL = [
@@ -32,7 +34,7 @@ const APP_SHELL = [
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png",
 
-  // Images
+  // Project Images
   "./assets/images/glove-prototype.png",
   "./assets/images/glove-wiring.jpg",
   "./assets/images/sensor-layout.png",
@@ -41,6 +43,23 @@ const APP_SHELL = [
   "./assets/images/SmartSignPic1.jpg",
   "./assets/images/SmartSignPic2.jpg",
   "./assets/images/SmartSignPic3.jpg",
+
+  // Electronic Components
+  "./assets/images/arduino-uno-rev3-board.jpg",
+  "./assets/images/arduino-uno-rev3-board-1.jpg",
+  "./assets/images/10k-ohm-carbon-film-resistor.jpg",
+  "./assets/images/5x-10k-ohm-carbon-resistors.jpg",
+  "./assets/images/flex-bend-sensor.jpg",
+  "./assets/images/flex-sensor-gloves.jpg",
+  "./assets/images/5x-2.2-inch-flex-sensors-electronic-glove.jpg",
+  "./assets/images/jumper-wires-connection-set (1).jpg",
+  "./assets/images/jumper-wires-connection-set (2).jpg",
+
+  // Wiring & Circuit Designs
+  "./assets/images/flex-sensor-arduino-wiring.jpg",
+  "./assets/images/flex-sensor-wiring.jpg",
+  "./assets/images/flex-sensor-circuit-design.jpg",
+  "./assets/images/5-flex-sensors-circuit-design.jpg",
 
   // Diagrams
   "./diagrams/مخطط_التوصيل.svg",
@@ -58,7 +77,6 @@ const APP_SHELL = [
 
   // Firmware
   "./firmware/MARO_Smart_Sign_Glove.ino",
-  "./firmware/MARO_Smart_Sign_Glove.obj",
 
   // Hardware
   "./hardware/جدول_التوصيلات.md",
@@ -73,15 +91,22 @@ const APP_SHELL = [
   // 3D Hand Simulator
   "./simulator/",
   "./simulator/index.html",
-  "./simulator/hand.glb",
-  "./simulator/3.jpg",
-  "./simulator/og.jpg",
-  "./simulator/twitter.jpg",
+  "./simulator/assets/0.png",
+  "./simulator/assets/01.png",
+  "./simulator/assets/2.png",
+  "./simulator/assets/3.png",
+  "./simulator/assets/4.png",
+  "./simulator/assets/5.png",
+  "./simulator/public/hand.glb",
+  "./simulator/public/3.jpg",
+  "./simulator/public/og.jpg",
+  "./simulator/public/twitter.jpg",
 
-  // Project information
+  // Project Information
   "./README.md",
   "./LICENSE"
 ];
+
 /* =========================================================
    Helpers
    ========================================================= */
