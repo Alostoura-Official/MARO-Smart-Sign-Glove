@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071629">
-  <meta name="description" content="MARO Smart Sign Glove — قفاز ذكي تجريبي يعتمد على ESP32 وحساسات الانحناء والحركة لمساعدة المستخدم على تحويل مجموعة من الإشارات المدربة إلى نص وصوت.">
+  <meta name="description" content="MARO Smart Sign Glove — قفاز ذكي تجريبي يعتمد على Uno Rev3 وحساسات الانحناء والحركة لمساعدة المستخدم على تحويل مجموعة من الإشارات المدربة إلى نص وصوت.">
   <title>MARO Smart Sign Glove | القفاز الذكي</title>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
@@ -56,7 +56,7 @@
     </div>
     <div class="hero-stats">
       <div><b>5</b><span>حساسات انحناء</span></div>
-      <div><b>1</b><span>وحدة ESP32</span></div>
+      <div><b>1</b><span>وحدة Uno Rev3</span></div>
       <div><b>2</b><span>مخرجات نص وصوت</span></div>
     </div>
   </div>
@@ -64,7 +64,7 @@
     <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
     <img src="assets/images/student-leader.png" alt="الطالب صاحب مشروع القفاز الذكي" class="student-photo">
     <div class="student-tag"><span class="live-dot"></span><div><b>قائد تنفيذ المشروع MARO</b><small>مدارس حديد عز للتكنولوجيا التطبيقية</small></div></div>
-    <div class="floating-chip chip-top">ESP32 · Embedded</div>
+    <div class="floating-chip chip-top">Uno Rev3 · Embedded</div>
     <div class="floating-chip chip-bottom">Flex Sensors + MPU6050</div>
   </div>
 </section>
@@ -86,7 +86,7 @@
 
 <section class="section problem-solution">
   <article class="info-card problem-card"><span class="card-index">التحدي</span><div class="card-symbol">↔</div><h3>حاجز التواصل</h3><p>عدم معرفة الطرف الآخر بلغة الإشارة قد يجعل توصيل الاحتياجات اليومية أمرا صعبا ويزيد الاعتماد على وسيط.</p></article>
-  <article class="info-card solution-card"><span class="card-index">الحل المقترح</span><div class="card-symbol">⌁</div><h3>قفاز يستشعر الحركة</h3><p>حساسات تقيس انحناء الأصابع ووحدة حركة تلتقط اتجاه اليد، ثم يعالج ESP32 البيانات ويعرض النص ويشغّل الصوت.</p></article>
+  <article class="info-card solution-card"><span class="card-index">الحل المقترح</span><div class="card-symbol">⌁</div><h3>قفاز يستشعر الحركة</h3><p>حساسات تقيس انحناء الأصابع ووحدة حركة تلتقط اتجاه اليد، ثم يعالج Uno Rev3 البيانات ويعرض النص ويشغّل الصوت.</p></article>
 </section>
 
 <section class="section hardware-section" id="hardware">
@@ -95,7 +95,7 @@
     <p>تتوزع المكونات بين الاستشعار والمعالجة والعرض وإخراج الصوت والطاقة.</p>
   </div>
   <div class="hardware-grid">
-    <article class="hardware-card featured"><div class="hardware-visual"><span>01</span><b>ESP32</b><div class="chip-graphic">ESP32</div></div><h3>لوحة ESP32-WROOM-32</h3><p>المتحكم الرئيسي؛ يقرأ الحساسات ويعالج القيم وينفذ منطق التعرف.</p><small>المعالجة والتحكم</small></article>
+    <article class="hardware-card featured"><div class="hardware-visual"><span>01</span><b>Uno Rev3</b><div class="chip-graphic">Uno Rev3</div></div><h3>لوحة Uno Rev3-WROOM-32</h3><p>المتحكم الرئيسي؛ يقرأ الحساسات ويعالج القيم وينفذ منطق التعرف.</p><small>المعالجة والتحكم</small></article>
     <article class="hardware-card"><div class="hardware-visual flex-visual"><span>02</span><b>FLEX × 5</b><div class="finger-lines">〰 〰 〰 〰 〰</div></div><h3>حساسات الانحناء</h3><p>خمسة حساسات، واحد لكل إصبع، لقياس مقدار الانحناء.</p><small>الاستشعار</small></article>
     <article class="hardware-card"><div class="hardware-visual mpu-visual"><span>03</span><b>MPU6050</b><div class="sensor-ring">✣</div></div><h3>وحدة الحركة MPU6050</h3><p>تقيس التسارع والدوران للمساعدة في تحديد اتجاه اليد وحركتها.</p><small>استشعار الحركة</small></article>
     <article class="hardware-card"><div class="hardware-visual oled-visual"><span>04</span><b>OLED</b><div class="mini-screen">HELLO<br>مرحبا</div></div><h3>شاشة OLED SSD1306</h3><p>تعرض حالة النظام واسم الإشارة التي تم التعرف عليها.</p><small>عرض النص</small></article>
@@ -104,12 +104,20 @@
   </div>
   <div class="hardware-note"><b>مكونات مساعدة:</b> خمس مقاومات 10kΩ لمقسمات الجهد، بطاقة microSD، قفاز قماشي، أسلاك مرنة، مفتاح تشغيل، لوحة تجارب وملتيميتر.</div>
   <div class="gallery-strip">
-    <figure><img src="assets/images/sensor-layout.png" alt="توزيع حساسات الانحناء على الأصابع"><figcaption>توزيع الحساسات على الأصابع</figcaption></figure>
-    <figure><img src="assets/images/glove-wiring.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>نموذج توصيل إلكتروني على لوحة تجارب</figcaption></figure>
-    <figure><img src="assets/images/glove-prototype.png" alt="نموذج القفاز الذكي المركب"><figcaption>نموذج القفاز والمكونات المركبة</figcaption></figure>
-	<figure><img src="assets/images/SmartSignPic1.jpg" alt="توزيع حساسات الانحناء على الأصابع"><figcaption>لوحة التحكم ESP32 مع التوصيلات</figcaption></figure>
-    <figure><img src="assets/images/SmartSignPic2.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>تفاصيل التوصيلات الإلكترونية ولوحة التجارب من الخلف</figcaption></figure>
-    <figure><img src="assets/images/SmartSignPic3.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>تفاصيل التوصيلات الإلكترونية ولوحة التجارب من الامام</figcaption></figure>
+    <figure><img src="assets/images/flex-sensor-gloves.jpg" alt="توزيع حساسات الانحناء على الأصابع"><figcaption>توزيع الحساسات على الأصابع</figcaption></figure>
+    <figure><img src="assets/images/5x-10k-ohm-carbon-resistors.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>نموذج توصيل إلكتروني على لوحة تجارب</figcaption></figure>
+    <figure><img src="assets/images/breadboard.png" alt="نموذج القفاز الذكي المركب"><figcaption>نموذج القفاز والمكونات المركبة</figcaption></figure>
+	<figure><img src="assets/images/5-flex-sensors-circuit-design.jpg" alt="توزيع حساسات الانحناء على الأصابع"><figcaption>لوحة التحكم Uno Rev3 مع التوصيلات</figcaption></figure>
+    <figure><img src="assets/images/2x16-lcd-display-mavi-353c.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>تفاصيل التوصيلات الإلكترونية ولوحة التجارب من الخلف</figcaption></figure>
+    <figure><img src="assets/images/arduino-uno-rev3-board.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>تفاصيل التوصيلات الإلكترونية ولوحة التجارب من الامام</figcaption></figure>
+	
+	<figure><img src="assets/images/flex-sensor-wiring.jpg" alt="توزيع حساسات الانحناء على الأصابع"><figcaption>توزيع الحساسات على الأصابع</figcaption></figure>
+    <figure><img src="assets/images/jumper-wires-connection-set (1).jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>نموذج توصيل إلكتروني على لوحة تجارب</figcaption></figure>
+    <figure><img src="assets/images/jumper-wires-connection-set (2).jpg" alt="نموذج القفاز الذكي المركب"><figcaption>نموذج القفاز والمكونات المركبة</figcaption></figure>
+	<figure><img src="assets/images/5x-2.2-inch-flex-sensors-electronic-glove.jpg" alt="توزيع حساسات الانحناء على الأصابع"><figcaption>لوحة التحكم Uno Rev3 مع التوصيلات</figcaption></figure>
+    <figure><img src="assets/images/flex-sensor-circuit-design.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>تفاصيل التوصيلات الإلكترونية ولوحة التجارب من الخلف</figcaption></figure>
+    <figure><img src="assets/images/flex-bend-sensor.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>تفاصيل التوصيلات الإلكترونية ولوحة التجارب من الامام</figcaption></figure>
+	
   </div>
 </section>
 
@@ -120,36 +128,36 @@
     <div class="flow-arrow">←</div>
     <div class="flow-step"><span>02</span><div class="flow-icon">⌁</div><h3>قراءة الحساسات</h3><p>قياس انحناء الأصابع واتجاه اليد.</p></div>
     <div class="flow-arrow">←</div>
-    <div class="flow-step"><span>03</span><div class="flow-icon">▦</div><h3>المعالجة</h3><p>ESP32 يقارن القراءات بالقوالب المدربة.</p></div>
+    <div class="flow-step"><span>03</span><div class="flow-icon">▦</div><h3>المعالجة</h3><p>Uno Rev3 يقارن القراءات بالقوالب المدربة.</p></div>
     <div class="flow-arrow">←</div>
     <div class="flow-step"><span>04</span><div class="flow-icon">Aa</div><h3>عرض النص</h3><p>إظهار الكلمة على شاشة OLED.</p></div>
     <div class="flow-arrow">←</div>
     <div class="flow-step"><span>05</span><div class="flow-icon">♫</div><h3>إخراج الصوت</h3><p>تشغيل ملف MP3 الموافق للإشارة.</p></div>
   </div>
   <div class="architecture">
-    <div class="arch-node sensors">Flex Sensors × 5<br><small>MPU6050</small></div><span>→</span><div class="arch-node controller">ESP32<br><small>قراءة ومعالجة</small></div><span>→</span><div class="arch-node outputs">OLED + DFPlayer<br><small>نص وصوت</small></div>
+    <div class="arch-node sensors">Flex Sensors × 5<br><small>MPU6050</small></div><span>→</span><div class="arch-node controller">Uno Rev3<br><small>قراءة ومعالجة</small></div><span>→</span><div class="arch-node outputs">OLED + DFPlayer<br><small>نص وصوت</small></div>
   </div>
 </section>
 
 <section class="section demo-section" id="demo">
-  <div class="section-heading"><div><span class="section-kicker">04 / اختبار الاتصال الفعلي</span><h2>اتصل بالقفاز من المتصفح</h2></div><p>تجربة اختيارية عبر USB Serial لقراءة الرسائل التي يرسلها ESP32.</p></div>
+  <div class="section-heading"><div><span class="section-kicker">04 / اختبار الاتصال الفعلي</span><h2>اتصل بالقفاز من المتصفح</h2></div><p>تجربة اختيارية عبر USB Serial لقراءة الرسائل التي يرسلها Uno Rev3.</p></div>
   <div class="demo-panel">
     <div class="demo-info">
       <div class="connection-status"><span id="connectionDot"></span><b id="connectionText">غير متصل</b></div>
       <h3>مراقبة البيانات الحقيقية</h3>
-      <p>استخدم متصفح Chrome أو Edge على كمبيوتر يدعم Web Serial، ثم وصل لوحة ESP32 بكابل USB بيانات واضغط اتصال.</p>
-      <ol><li>اختر منفذ ESP32 من نافذة المتصفح.</li><li>اضبط سرعة الاتصال على 115200.</li><li>حرّك الحساسات أو نفّذ المعايرة وراقب الرسائل.</li></ol>
-      <button class="btn primary" id="connectBtn">اتصال بلوحة ESP32</button>
+      <p>استخدم متصفح Chrome أو Edge على كمبيوتر يدعم Web Serial، ثم وصل لوحة Uno Rev3 بكابل USB بيانات واضغط اتصال.</p>
+      <ol><li>اختر منفذ Uno Rev3 من نافذة المتصفح.</li><li>اضبط سرعة الاتصال على 9600.</li><li>حرّك الحساسات أو نفّذ المعايرة وراقب الرسائل.</li></ol>
+      <button class="btn primary" id="connectBtn">اتصال بلوحة Uno Rev3</button>
       <button class="btn outline" id="disconnectBtn" disabled>إنهاء الاتصال</button>
       <p class="compat-note" id="serialSupport">التحقق من دعم Web Serial...</p>
     </div>
     <div class="serial-screen">
-      <div class="terminal-top"><span></span><span></span><span></span><b>ESP32 SERIAL MONITOR</b><small id="baudLabel">115200 baud</small></div>
-      <div class="terminal-output" id="serialOutput" aria-live="polite"><p class="terminal-muted">بانتظار الاتصال...<br>ستظهر هنا الرسائل الفعلية القادمة من لوحة ESP32.</p></div>
+      <div class="terminal-top"><span></span><span></span><span></span><b>Uno Rev3 SERIAL MONITOR</b><small id="baudLabel">9600 baud</small></div>
+      <div class="terminal-output" id="serialOutput" aria-live="polite"><p class="terminal-muted">بانتظار الاتصال...<br>ستظهر هنا الرسائل الفعلية القادمة من لوحة Uno Rev3.</p></div>
       <div class="terminal-bottom"><span id="lineCount">0 سطر</span><span>USB · READ ONLY</span></div>
     </div>
   </div>
-  <div class="serial-warning"><b>مهم:</b> هذه الأداة تقرأ مخرجات Serial فقط ولا تتحكم في القفاز ولا تستبدل البرنامج الموجود على ESP32. قد لا تعمل على بعض الهواتف أو المتصفحات. يجب أن يكون البرنامج مرفوعا وأن يرسل بيانات عبر المنفذ التسلسلي.</div>
+  <div class="serial-warning"><b>مهم:</b> هذه الأداة تقرأ مخرجات Serial فقط ولا تتحكم في القفاز ولا تستبدل البرنامج الموجود على Uno Rev3. قد لا تعمل على بعض الهواتف أو المتصفحات. يجب أن يكون البرنامج مرفوعا وأن يرسل بيانات عبر المنفذ التسلسلي.</div>
 </section>
 
 <!-- =================== قسم محاكاة الكاميرا (CV) المدمج =================== -->
