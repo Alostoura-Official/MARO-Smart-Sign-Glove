@@ -313,7 +313,7 @@ footer a:hover { color: #10b981; border-color: #10b981; }
 #finger-heart:hover   { background: #fb7185; color: #fff; }
 
 /* ============================================================
-   دعم الهاتف
+   دعم الهاتف — هيدر مدمج واحترافي
    ============================================================ */
 @media only screen and (max-width: 900px) {
   .topbar { 
@@ -373,10 +373,6 @@ footer a:hover { color: #10b981; border-color: #10b981; }
     flex: 0 0 auto; 
     margin-top: 0;
   }
-
-  /* إخفاء النصوص الطويلة من الأزرار لتوفير مساحة (اختياري) */
-  /* .topbar-btn { font-size: 0; } 
-  .topbar-btn::before { font-size: 1rem; } */
 
   /* تعديل مساحة النموذج */
   .poses { padding: 0.4rem; top: 45px; height: calc(100% - 45px); }
