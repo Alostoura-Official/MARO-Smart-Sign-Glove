@@ -169,6 +169,7 @@ Supported Sign Recognition
 │   │   ├── 🖼️ flex-sensor-wiring.jpg
 │   │   ├── 🖼️ glove-prototype.png
 │   │   ├── 🖼️ glove-wiring.jpg
+│   │   ├── 🖼️ breadboard.png
 │   │   ├── 🖼️ jumper-wires-connection-set (1).jpg
 │   │   ├── 🖼️ jumper-wires-connection-set (2).jpg
 │   │   ├── 🖼️ sensor-layout.png
