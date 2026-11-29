@@ -296,3 +296,18 @@ footer a:hover { color: #10b981; border-color: #10b981; }
   .poses button { font-size: 0.6rem; padding: 0.3rem 0.6rem; }
   #pane { transform: scale(0.85); transform-origin: bottom left; }
 }
+/* لون أزرار النسخ في Tweakpane */
+#pane .tp-btnv_b,
+#pane button[title*="📋"],
+#pane button[title*="📦"] {
+  background: hsl(230.85deg 100% 50%) !important;
+  color: #fff !important;
+  border-color: hsl(230.85deg 100% 50%) !important;
+}
+
+#pane .tp-btnv_b:hover,
+#pane button[title*="📋"]:hover,
+#pane button[title*="📦"]:hover {
+  background: hsl(230.85deg 100% 42%) !important;
+  border-color: hsl(230.85deg 100% 42%) !important;
+}
