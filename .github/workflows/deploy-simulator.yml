@@ -25,6 +25,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -37,6 +38,7 @@ jobs:
 
       - name: Build Simulator
         run: npm run build --prefix simulator
+
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
