@@ -40,18 +40,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.12.0'
 
       - name: Install Simulator Dependencies
         run: |
           cd simulator
-          rm -rf node_modules package-lock.json
-          npm install
-
-      - name: Force Install Linux Native Bindings
-        run: |
-          cd simulator
-          npm install --no-save @rolldown/binding-linux-x64-gnu lightningcss-linux-x64-gnu
+          npm install --no-audit --no-fund
 
       - name: Build Simulator
         run: |
