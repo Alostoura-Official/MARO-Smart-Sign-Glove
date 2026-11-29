@@ -186,19 +186,19 @@ let paneState = { tab: null, clench: null, spread: null }
 // PARAMS
 // ============================================================
 const PARAMS = {
-  bg: 0x4b46b2,
-  hand: 0xE7A183,
-  shirt: 0x303030,
-  vest: 0xE7D55C,
-  wrist: 0.1,
-  thumb: 0.25,
-  index: 0.25,
-  middle: 1.1,
-  ring: 1.1,
-  pinky: 0.25,
+  bg: 0x84cc16,
+  hand: 0xe7a183,
+  shirt: 0x1f2937,
+  vest: 0x4d7c0f,
+  wrist: 0.00,
+  thumb: 0.90,
+  index: 0.16,
+  middle: 0.00,
+  ring: 1.25,
+  pinky: 1.15,
   thumbz: -0.15,
-  indexz: -0.3,
-  middlez: -0.08,
+  indexz: -0.50,
+  middlez: 0.25,
   ringz: -0.22,
   pinkyz: -0.52
 }
@@ -332,6 +332,7 @@ function showToast(msg, isError = false) {
 }
 
 const hex = (n) => '0x' + n.toString(16).padStart(6, '0')
+const fmt = (n) => n.toFixed(2)
 
 function buildParamsCode() {
   const p = PARAMS
@@ -339,26 +340,26 @@ function buildParamsCode() {
 hand: ${hex(p.hand)},
 shirt: ${hex(p.shirt)},
 vest: ${hex(p.vest)},
-wrist: ${p.wrist.toFixed(2)},
-thumb: ${p.thumb.toFixed(2)},
-index: ${p.index.toFixed(2)},
-middle: ${p.middle.toFixed(2)},
-ring: ${p.ring.toFixed(2)},
-pinky: ${p.pinky.toFixed(2)},
-thumbz: ${p.thumbz.toFixed(2)},
-indexz: ${p.indexz.toFixed(2)},
-middlez: ${p.middlez.toFixed(2)},
-ringz: ${p.ringz.toFixed(2)},
-pinkyz: ${p.pinkyz.toFixed(2)}`
+wrist: ${fmt(p.wrist)},
+thumb: ${fmt(p.thumb)},
+index: ${fmt(p.index)},
+middle: ${fmt(p.middle)},
+ring: ${fmt(p.ring)},
+pinky: ${fmt(p.pinky)},
+thumbz: ${fmt(p.thumbz)},
+indexz: ${fmt(p.indexz)},
+middlez: ${fmt(p.middlez)},
+ringz: ${fmt(p.ringz)},
+pinkyz: ${fmt(p.pinkyz)}`
 }
 
 function buildSpreadCode() {
   const p = PARAMS
-  return `thumbz: ${p.thumbz.toFixed(2)},
-indexz: ${p.indexz.toFixed(2)},
-middlez: ${p.middlez.toFixed(2)},
-ringz: ${p.ringz.toFixed(2)},
-pinkyz: ${p.pinkyz.toFixed(2)}`
+  return `thumbz: ${fmt(p.thumbz)},
+indexz: ${fmt(p.indexz)},
+middlez: ${fmt(p.middlez)},
+ringz: ${fmt(p.ringz)},
+pinkyz: ${fmt(p.pinkyz)}`
 }
 
 function buildColorsCode() {
@@ -369,11 +370,14 @@ shirt: ${hex(p.shirt)},
 vest: ${hex(p.vest)}`
 }
 
-function buildPoseCode() {
+function buildPoseCode(keyName) {
   const p = PARAMS
-  return `params: { bg: ${hex(p.bg)}, hand: ${hex(p.hand)}, shirt: ${hex(p.shirt)}, vest: ${hex(p.vest)}, wrist: ${p.wrist.toFixed(2)}, thumb: ${p.thumb.toFixed(2)}, index: ${p.index.toFixed(2)}, middle: ${p.middle.toFixed(2)}, ring: ${p.ring.toFixed(2)}, pinky: ${p.pinky.toFixed(2)}, thumbz: ${p.thumbz.toFixed(2)}, indexz: ${p.indexz.toFixed(2)}, middlez: ${p.middlez.toFixed(2)}, ringz: ${p.ringz.toFixed(2)}, pinkyz: ${p.pinkyz.toFixed(2)} },
-pose: { wrist: ${p.wrist.toFixed(2)}, thumb: ${p.thumb.toFixed(2)}, index: ${p.index.toFixed(2)}, middle: ${p.middle.toFixed(2)}, ring: ${p.ring.toFixed(2)}, pinky: ${p.pinky.toFixed(2)}, thumbz: ${p.thumbz.toFixed(2)}, indexz: ${p.indexz.toFixed(2)}, middlez: ${p.middlez.toFixed(2)}, ringz: ${(-p.ringz).toFixed(2)}, pinkyz: ${(-p.pinkyz).toFixed(2)} },
-bg: new THREE.Color(${hex(p.bg)}), hand: new THREE.Color(${hex(p.hand)}), shirt: new THREE.Color(${hex(p.shirt)}), vest: new THREE.Color(${hex(p.vest)}),`
+  const k = keyName || 'new-pose'
+  return `    '${k}': {
+      params: { bg: ${hex(p.bg)}, hand: ${hex(p.hand)}, shirt: ${hex(p.shirt)}, vest: ${hex(p.vest)}, wrist: ${fmt(p.wrist)}, thumb: ${fmt(p.thumb)}, index: ${fmt(p.index)}, middle: ${fmt(p.middle)}, ring: ${fmt(p.ring)}, pinky: ${fmt(p.pinky)}, thumbz: ${fmt(p.thumbz)}, indexz: ${fmt(p.indexz)}, middlez: ${fmt(p.middlez)}, ringz: ${fmt(p.ringz)}, pinkyz: ${fmt(p.pinkyz)} },
+      pose: { wrist: ${fmt(p.wrist)}, thumb: ${fmt(p.thumb)}, index: ${fmt(p.index)}, middle: ${fmt(p.middle)}, ring: ${fmt(p.ring)}, pinky: ${fmt(p.pinky)}, thumbz: ${fmt(p.thumbz)}, indexz: ${fmt(p.indexz)}, middlez: ${fmt(p.middlez)}, ringz: ${fmt(-p.ringz)}, pinkyz: ${fmt(-p.pinkyz)} },
+      bg: new THREE.Color(${hex(p.bg)}), hand: new THREE.Color(${hex(p.hand)}), shirt: new THREE.Color(${hex(p.shirt)}), vest: new THREE.Color(${hex(p.vest)}),
+    },`
 }
 
 // دالة مساعدة لربط زر نسخ
@@ -420,6 +424,8 @@ function animatePose(config, buttonId) {
 // ============================================================
 // setBones
 // ============================================================
+let lastPoseKey = 'crossed-fingers'
+
 const setBones = () => {
   const b = scene.getObjectByName('Hand').skeleton.bones
 
@@ -501,10 +507,11 @@ const setBones = () => {
     paneState.tab.pages[1].addButton({ title: '📋', label: t('copy-colors') }),
     buildColorsCode, 'copy-done-colors'
   )
-  bindCopyButton(
-    paneState.tab.pages[1].addButton({ title: '📦', label: t('copy-pose') }),
-    buildPoseCode, 'copy-done-pose'
-  )
+  paneState.tab.pages[1].addButton({ title: '📦', label: t('copy-pose') }).on('click', () => {
+    copyToClipboard(buildPoseCode(lastPoseKey))
+      .then(() => showToast(t('copy-done-pose')))
+      .catch(() => showToast(t('copy-fail'), true))
+  })
 
   const rot = { wrist: wristRotations, thumb: thumbRotations, index: indexRotations, middle: middleRotations, ring: ringRotations, pinky: pinkyRotations }
 
@@ -619,7 +626,10 @@ const setBones = () => {
   Object.entries(POSES).forEach(([key, config]) => {
     const btn = document.getElementById(key)
     if (!btn) return
-    btn.addEventListener('click', () => animatePose({ ...config, rot }, key))
+    btn.addEventListener('click', () => {
+      lastPoseKey = key
+      animatePose({ ...config, rot }, key)
+    })
   })
 }
 
