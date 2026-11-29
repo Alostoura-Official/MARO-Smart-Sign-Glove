@@ -41,21 +41,20 @@
 
 | المكون | الوظيفة |
 |---|---|
-| Arduino Uno Rev3 | وحدة التحكم الرئيسية (ATmega328P) |
-| Flex Sensors × 5 | قياس انحناء الأصابع |
+| ESP32 | وحدة التحكم الرئيسية |
+| Flex Sensors | قياس انحناء الأصابع |
 | MPU6050 | قياس التسارع والدوران واتجاه الحركة |
 | OLED SSD1306 | عرض البيانات والنتائج |
 | DFPlayer Mini | تشغيل الملفات الصوتية |
-| Battery 5V + TP4056 | مصدر الطاقة والشحن |
-| Voltage Dividers (5 × 10kΩ) | تهيئة إشارات حساسات الانحناء |
-| Level Shifter | حماية MPU6050 عند العمل مع منطق 5V |
+| Battery 3.7V | مصدر الطاقة |
+| Voltage Dividers | تهيئة إشارات حساسات الانحناء |
 
 قد تختلف المكونات النهائية حسب إصدار النموذج الأولي والتجارب الهندسية.
 
 ### التقنيات البرمجية
 
 - Arduino IDE لتطوير البرنامج الثابت
-- C/C++ لبرمجة Arduino Uno Rev3
+- C/C++ لبرمجة ESP32
 - HTML5 لبناء واجهة الموقع
 - CSS3 لتنسيق وتصميم الواجهة
 - JavaScript للتفاعل ومعالجة البيانات
@@ -68,7 +67,7 @@
 1. يضع المستخدم القفاز في يده.
 2. تقيس حساسات Flex مقدار انحناء الأصابع.
 3. يقرأ MPU6050 بيانات حركة اليد واتجاهها.
-4. يستقبل Uno Rev3 القراءات من الحساسات.
+4. يستقبل ESP32 القراءات من الحساسات.
 5. تتم معالجة القراءات ومقارنتها بالإشارات التي يدعمها البرنامج.
 6. تظهر النتيجة في صورة نص على واجهة النظام.
 7. يمكن إخراج الصوت للإشارات المدعومة عند تفعيل وحدة الصوت وتجهيز الملفات المناسبة.
@@ -82,7 +81,7 @@ Hand Movement
 Flex Sensors + MPU6050
       |
       v
-Arduino Uno Rev3
+     ESP32
       |
       v
 Signal Processing
@@ -91,10 +90,10 @@ Signal Processing
 Supported Sign Recognition
       |
       v
-  Text Output (OLED)
+  Text Output
       |
       v
-  Voice Output (DFPlayer)
+  Voice Output
 ```
 
 ## 🌐 منصة المشروع
@@ -153,26 +152,12 @@ Supported Sign Recognition
 │   │   ├── 🖼️ apple-touch-icon.png
 │   │   ├── 🖼️ favicon-32.png
 │   │   ├── 🖼️ icon-192.png
-│   │   ├── 🖼️ icon-512.ico
 │   │   ├── 🖼️ icon-512.png
-│   │   └── 🖼️ icon-maskable-512.png
+│   │   ├── 🖼️ icon-maskable-512.png
+│   │   └── 🖼️ MARO-Smart.png
 │   ├── 📂 images
-│   │   ├── 🖼️ 10k-ohm-carbon-film-resistor.jpg
-│   │   ├── 🖼️ 5-flex-sensors-circuit-design.jpg
-│   │   ├── 🖼️ 5x-10k-ohm-carbon-resistors.jpg
-│   │   ├── 🖼️ 5x-2.2-inch-flex-sensors-electronic-glove.jpg
-│   │   ├── 🖼️ arduino-uno-rev3-board.jpg
-│   │   ├── 🖼️ arduino-uno-rev3-board-1.jpg
-│   │   ├── 🖼️ flex-bend-sensor.jpg
-│   │   ├── 🖼️ flex-sensor-arduino-wiring.jpg
-│   │   ├── 🖼️ flex-sensor-circuit-design.jpg
-│   │   ├── 🖼️ flex-sensor-gloves.jpg
-│   │   ├── 🖼️ flex-sensor-wiring.jpg
 │   │   ├── 🖼️ glove-prototype.png
 │   │   ├── 🖼️ glove-wiring.jpg
-│   │   ├── 🖼️ breadboard.png
-│   │   ├── 🖼️ jumper-wires-connection-set (1).jpg
-│   │   ├── 🖼️ jumper-wires-connection-set (2).jpg
 │   │   ├── 🖼️ sensor-layout.png
 │   │   ├── 🖼️ separator.svg
 │   │   ├── 🖼️ SmartSignPic1.jpg
@@ -226,7 +211,6 @@ Supported Sign Recognition
 │   ├── 🗃️ package-lock.json
 │   ├── 🎨 style.css
 │   └── ⚙️ vite.config.js
-├── 📄 desktop.ini
 ├── 🌐 index.html
 ├── 📄 LICENSE
 ├── 📄 manifest.webmanifest
@@ -258,9 +242,9 @@ cd MARO-Smart-Sign-Glove
 ### تشغيل البرنامج الثابت
 
 1. ثبت Arduino IDE.
-2. أضف دعم لوحات Uno Rev3.
+2. أضف دعم لوحات ESP32.
 3. ثبت المكتبات المطلوبة حسب البرنامج الثابت.
-4. وصل لوحة Uno Rev3 بالكمبيوتر.
+4. وصل لوحة ESP32 بالكمبيوتر.
 5. افتح:
 
 ```text
@@ -275,11 +259,11 @@ firmware/MARO_Smart_Sign_Glove.ino
 
 ## 🔌 الاتصال بالقفاز
 
-تتيح واجهة المشروع دراسة الاتصال التسلسلي مع Uno Rev3 عبر USB باستخدام المتصفحات الداعمة لـ Web Serial.
+تتيح واجهة المشروع دراسة الاتصال التسلسلي مع ESP32 عبر USB باستخدام المتصفحات الداعمة لـ Web Serial.
 
 المتطلبات الأساسية:
 
-- لوحة Uno Rev3 متصلة بالكمبيوتر
+- لوحة ESP32 متصلة بالكمبيوتر
 - كابل USB يدعم نقل البيانات
 - متصفح متوافق مثل Chrome أو Edge على الكمبيوتر
 - السماح للموقع بالوصول إلى منفذ الاتصال
@@ -295,7 +279,7 @@ firmware/MARO_Smart_Sign_Glove.ino
 | MPU6050 | التحقق من قراءات الحركة والاتجاه |
 | OLED | التأكد من ظهور البيانات |
 | DFPlayer Mini | اختبار إخراج الصوت |
-| Uno Rev3 | اختبار معالجة البيانات |
+| ESP32 | اختبار معالجة البيانات |
 | USB Serial | التحقق من نقل البيانات |
 | PWA | التأكد من التثبيت والتخزين المؤقت |
 | Offline Mode | اختبار فتح الملفات المخزنة دون إنترنت |
@@ -306,7 +290,7 @@ firmware/MARO_Smart_Sign_Glove.ino
 
 ## 🔒 السلامة والاحتياطات
 
-- لا توصل أي إشارة تتجاوز حدود جهد Uno Rev3 البالغة 5V على مداخل GPIO.
+- لا توصل أي إشارة تتجاوز حدود جهد ESP32 البالغة 3.3V على مداخل GPIO.
 - استخدم مقسم جهد مناسب مع حساسات Flex عند الحاجة.
 - تحقق من قطبية البطارية وتوصيلات التغذية.
 - لا توصل البطارية مباشرة بأي مدخل غير مخصص لها.
