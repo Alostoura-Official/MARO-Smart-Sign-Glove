@@ -181,21 +181,21 @@ const pane = new Pane({ container: document.getElementById('pane') })
 let paneState = { tab: null, clench: null, spread: null }
 
 // ============================================================
-// PARAMS — الافتراضي = raised-hand
+// PARAMS — الافتراضي = rock-on
 // ============================================================
 const PARAMS = {
-  bg: 0xbcbcbc,
-  hand: 0xc5c5c5,
-  shirt: 0x666666,
-  vest: 0x191919,
-  wrist: 0.00,
-  thumb: 0.00,
-  index: 0.00,
-  middle: 0.00,
-  ring: 0.00,
-  pinky: 0.00,
+  bg: 0x4b46b2,
+  hand: 0xe7a183,
+  shirt: 0x303030,
+  vest: 0xe7d55c,
+  wrist: 0.1,
+  thumb: 0.25,
+  index: 0.25,
+  middle: 1.1,
+  ring: 1.1,
+  pinky: 0.25,
   thumbz: -0.15,
-  indexz: -0.30,
+  indexz: -0.3,
   middlez: -0.08,
   ringz: -0.22,
   pinkyz: -0.52
@@ -371,7 +371,7 @@ vest: ${hex(p.vest)}`
 // ينتج الكتلة كاملة جاهزة للاستبدال المباشر داخل POSES
 function buildPoseCode(keyName) {
   const p = PARAMS
-  const k = keyName || 'raised-hand'
+  const k = keyName || 'rock-on'
   return `    '${k}': {
       params: { bg: ${hex(p.bg)}, hand: ${hex(p.hand)}, shirt: ${hex(p.shirt)}, vest: ${hex(p.vest)}, wrist: ${fmt(p.wrist)}, thumb: ${fmt(p.thumb)}, index: ${fmt(p.index)}, middle: ${fmt(p.middle)}, ring: ${fmt(p.ring)}, pinky: ${fmt(p.pinky)}, thumbz: ${fmt(p.thumbz)}, indexz: ${fmt(p.indexz)}, middlez: ${fmt(p.middlez)}, ringz: ${fmt(p.ringz)}, pinkyz: ${fmt(p.pinkyz)} },
       pose: { wrist: ${fmt(p.wrist)}, thumb: ${fmt(p.thumb)}, index: ${fmt(p.index)}, middle: ${fmt(p.middle)}, ring: ${fmt(p.ring)}, pinky: ${fmt(p.pinky)}, thumbz: ${fmt(p.thumbz)}, indexz: ${fmt(p.indexz)}, middlez: ${fmt(p.middlez)}, ringz: ${fmt(-p.ringz)}, pinkyz: ${fmt(-p.pinkyz)} },
@@ -426,7 +426,7 @@ function animatePose(config, buttonId) {
 // ============================================================
 // setBones
 // ============================================================
-let lastPoseKey = 'raised-hand'
+let lastPoseKey = 'rock-on'
 
 const setBones = () => {
   const b = scene.getObjectByName('Hand').skeleton.bones
@@ -639,7 +639,11 @@ const setBones = () => {
   })
 
   // ضمان أن lastPoseKey يشير لوضع موجود فعلاً
-  if (!POSES[lastPoseKey]) lastPoseKey = 'raised-hand'
+  if (!POSES[lastPoseKey]) lastPoseKey = 'rock-on'
+  
+  // تمييز الزر الافتراضي (اختياري)
+  const defaultBtn = document.getElementById(lastPoseKey)
+  if (defaultBtn) defaultBtn.classList.add('active')
 }
 
 // ============================================================
