@@ -590,8 +590,8 @@ const setBones = () => {
       bg: new THREE.Color(0xf43f5e), hand: new THREE.Color(0xe7a183), shirt: new THREE.Color(0x1f2937), vest: new THREE.Color(0xbe123c),
     },
     'crossed-fingers': {
-      params: { bg: 0x84cc16, hand: 0xe7a183, shirt: 0x1f2937, vest: 0x4d7c0f, wrist: 0, thumb: 0.9, index: 0, middle: 0, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.05, middlez: -0.15, ringz: -0.22, pinkyz: -0.52 },
-      pose: { wrist: 0, thumb: 0.9, index: 0, middle: 0, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.05, middlez: -0.15, ringz: 0.22, pinkyz: 0.52 },
+      params: { bg: 0x84cc16, hand: 0xe7a183, shirt: 0x1f2937, vest: 0x4d7c0f, wrist: 0.00, thumb: 0.90, index: 0.16, middle: 0.00, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.50, middlez: 0.25, ringz: -0.22, pinkyz: -0.52 },
+      pose: { wrist: 0.00, thumb: 0.90, index: 0.16, middle: 0.00, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.50, middlez: 0.25, ringz: 0.22, pinkyz: 0.52 },
       bg: new THREE.Color(0x84cc16), hand: new THREE.Color(0xe7a183), shirt: new THREE.Color(0x1f2937), vest: new THREE.Color(0x4d7c0f),
     },
     'pinch': {
