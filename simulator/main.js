@@ -399,7 +399,6 @@ const setBones = () => {
       pose: { wrist: 0, thumb: 0.9, index: 0, middle: 1.25, ring: 1.25, pinky: 1.15, thumbz: -0.15, indexz: -0.30, middlez: -0.08, ringz: 0.22, pinkyz: 0.52 },
       bg: new THREE.Color(0x156259), hand: new THREE.Color(0xc1b7e5), shirt: new THREE.Color(0x568f46), vest: new THREE.Color(0x822bc2),
     },
-    },
     'vulcan-salute': {
       params: { bg: 0x000000, hand: 0x1c7f56, shirt: 0x922323, vest: 0xb1c8c2, wrist: 0, thumb: 0, index: 0, middle: 1.25, ring: 0, pinky: 0, thumbz: 0.08, indexz: -0.05, middlez: 0.22, ringz: 0.04, pinkyz: -0.34 },
       pose: { wrist: 0, thumb: 0, index: 0, middle: 0, ring: 0, pinky: 0, thumbz: 0.08, indexz: -0.05, middlez: 0.22, ringz: -0.04, pinkyz: 0.34 },
