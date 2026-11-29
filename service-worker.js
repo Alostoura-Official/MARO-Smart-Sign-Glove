@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.1.5"; 
+const CACHE_VERSION = "MARO-V1.1.6"; 
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -31,7 +31,6 @@ const APP_SHELL = [
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png",
-  "./assets/icons/MARO-Smart.png",
 
   // Images
   "./assets/images/glove-prototype.png",
