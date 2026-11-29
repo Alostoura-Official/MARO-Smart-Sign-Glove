@@ -3,7 +3,7 @@ const menuToggle=document.getElementById('menuToggle'), mainNav=document.getElem
 menuToggle.addEventListener('click',()=>{const open=mainNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));});
 mainNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mainNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');}));
 
-// اختبار اتصال USB Serial: قراءة المخرجات النصية فقط من ESP32.
+// اختبار اتصال USB Serial: قراءة المخرجات النصية فقط من Uno Rev3.
 const connectBtn=document.getElementById('connectBtn'),disconnectBtn=document.getElementById('disconnectBtn');
 const serialOutput=document.getElementById('serialOutput'),lineCount=document.getElementById('lineCount');
 const connectionDot=document.getElementById('connectionDot'),connectionText=document.getElementById('connectionText');
@@ -21,8 +21,8 @@ connectBtn.addEventListener('click',async()=>{
   if(!('serial' in navigator))return;
   try{
     serialPort=await navigator.serial.requestPort();
-    await serialPort.open({baudRate:115200});
-    connectionDot.parentElement.classList.add('connected');connectionText.textContent='متصل بلوحة ESP32';
+    await serialPort.open({baudRate:9600});
+    connectionDot.parentElement.classList.add('connected');connectionText.textContent='متصل بلوحة Uno Rev3';
     connectBtn.disabled=true;disconnectBtn.disabled=false;keepReading=true;
     const decoder=new TextDecoderStream();
     const closed=serialPort.readable.pipeTo(decoder.writable);
@@ -54,13 +54,13 @@ window.addEventListener('beforeunload',()=>{if(reader)reader.cancel().catch(()=>
 
 // اختبار المعرفة: الأسئلة مبنية على وصف النموذج والوثائق المرفقة بالمشروع.
 const questions=[
- {q:'ما المتحكم الرئيسي المستخدم في القفاز؟',a:['Arduino UNO','ESP32-WROOM-32','Raspberry Pi','STM32'],c:1,e:'ESP32 هو وحدة المعالجة والتحكم الرئيسية في التصميم.'},
+ {q:'ما المتحكم الرئيسي المستخدم في القفاز؟',a:['Arduino UNO','Uno Rev3-WROOM-32','Raspberry Pi','STM32'],c:1,e:'Uno Rev3 هو وحدة المعالجة والتحكم الرئيسية في التصميم.'},
  {q:'كم عدد حساسات الانحناء Flex Sensors؟',a:['حساس واحد','ثلاثة حساسات','خمسة حساسات','عشرة حساسات'],c:2,e:'يوجد حساس لكل إصبع من أصابع اليد الخمسة.'},
  {q:'ما وظيفة وحدة MPU6050؟',a:['تشغيل ملفات الصوت','قياس الحركة والتسارع والدوران','شحن البطارية','عرض النصوص'],c:1,e:'تقيس MPU6050 التسارع والدوران للمساعدة في تحديد اتجاه اليد وحركتها.'},
  {q:'ما وظيفة شاشة OLED؟',a:['عرض اسم الإشارة وحالة النظام','قياس انحناء الإصبع','تخزين ملفات MP3','شحن القفاز'],c:0,e:'شاشة SSD1306 تعرض حالة النظام واسم الإشارة المتعرف عليها.'},
  {q:'ما وظيفة DFPlayer Mini؟',a:['قراءة حركة اليد','تشغيل ملفات MP3','معايرة Flex','تخزين قوالب الإشارات'],c:1,e:'يشغل ملفات صوتية مسجلة مسبقا من بطاقة microSD.'},
  {q:'كيف يتعرف النموذج الحالي على الإشارات؟',a:['يفهم أي إشارة تلقائيا','يقارن القراءات بقوالب ثابتة تم تدريبها','يرسل الفيديو إلى الإنترنت','يستخدم ChatGPT مباشرة'],c:1,e:'النسخة الحالية تستخدم مطابقة رقمية لقوالب ثابتة؛ لا تستخدم نموذجا للذكاء الاصطناعي بعد.'},
- {q:'ما الإجراء الصحيح قبل توصيل حساسات Flex بمداخل ESP32؟',a:['توصيل 5V مباشرة إلى GPIO','استخدام مقسم جهد وضمان ألا يتجاوز دخل GPIO 3.3V','إزالة مقاومات الحماية','توصيل الحساس بالسماعة'],c:1,e:'يجب استخدام مقسم جهد لكل حساس وألا يتجاوز جهد أي GPIO مستوى 3.3V.'},
+ {q:'ما الإجراء الصحيح قبل توصيل حساسات Flex بمداخل Uno Rev3؟',a:['توصيل 5V مباشرة إلى GPIO','استخدام مقسم جهد وضمان ألا يتجاوز دخل GPIO 3.3V','إزالة مقاومات الحماية','توصيل الحساس بالسماعة'],c:1,e:'يجب استخدام مقسم جهد لكل حساس وألا يتجاوز جهد أي GPIO مستوى 3.3V.'},
  {q:'هل النموذج الحالي مترجم كامل ومعتمد للغة الإشارة المصرية؟',a:['نعم، لكل الإشارات','نعم، مع فهم الجمل','لا، هو نموذج أولي لإشارات ثابتة مدربة','لا يحتاج إلى اختبار'],c:2,e:'يجب جمع بيانات حقيقية والتحقق من معاني الإشارات ودقتها بالتعاون مع مستخدمي لغة الإشارة المصرية.'}
 ];
 let current=0,answers=Array(questions.length).fill(null);
