@@ -141,7 +141,6 @@ const paneElement = document.getElementById('pane');
 const settingsBtn = document.getElementById('settings-toggle');
 const backBtn = document.getElementById('back-btn');
 
-// حالة الإعدادات (مغلقة افتراضياً)
 let isSettingsOpen = false;
 
 if (paneElement) paneElement.classList.add('hidden');
@@ -165,7 +164,6 @@ if (settingsBtn) {
   });
 }
 
-// زر الرجوع
 if (backBtn) {
   backBtn.addEventListener('click', () => {
     if (window.history.length > 1) {
@@ -183,22 +181,22 @@ const pane = new Pane({ container: document.getElementById('pane') })
 let paneState = { tab: null, clench: null, spread: null }
 
 // ============================================================
-// PARAMS
+// PARAMS — الافتراضي = raised-hand
 // ============================================================
 const PARAMS = {
-  bg: 0x84cc16,
-  hand: 0xe7a183,
-  shirt: 0x1f2937,
-  vest: 0x4d7c0f,
+  bg: 0xbcbcbc,
+  hand: 0xc5c5c5,
+  shirt: 0x666666,
+  vest: 0x191919,
   wrist: 0.00,
-  thumb: 0.90,
-  index: 0.16,
+  thumb: 0.00,
+  index: 0.00,
   middle: 0.00,
-  ring: 1.25,
-  pinky: 1.15,
+  ring: 0.00,
+  pinky: 0.00,
   thumbz: -0.15,
-  indexz: -0.50,
-  middlez: 0.25,
+  indexz: -0.30,
+  middlez: -0.08,
   ringz: -0.22,
   pinkyz: -0.52
 }
@@ -370,9 +368,10 @@ shirt: ${hex(p.shirt)},
 vest: ${hex(p.vest)}`
 }
 
+// ينتج الكتلة كاملة جاهزة للاستبدال المباشر داخل POSES
 function buildPoseCode(keyName) {
   const p = PARAMS
-  const k = keyName || 'new-pose'
+  const k = keyName || 'raised-hand'
   return `    '${k}': {
       params: { bg: ${hex(p.bg)}, hand: ${hex(p.hand)}, shirt: ${hex(p.shirt)}, vest: ${hex(p.vest)}, wrist: ${fmt(p.wrist)}, thumb: ${fmt(p.thumb)}, index: ${fmt(p.index)}, middle: ${fmt(p.middle)}, ring: ${fmt(p.ring)}, pinky: ${fmt(p.pinky)}, thumbz: ${fmt(p.thumbz)}, indexz: ${fmt(p.indexz)}, middlez: ${fmt(p.middlez)}, ringz: ${fmt(p.ringz)}, pinkyz: ${fmt(p.pinkyz)} },
       pose: { wrist: ${fmt(p.wrist)}, thumb: ${fmt(p.thumb)}, index: ${fmt(p.index)}, middle: ${fmt(p.middle)}, ring: ${fmt(p.ring)}, pinky: ${fmt(p.pinky)}, thumbz: ${fmt(p.thumbz)}, indexz: ${fmt(p.indexz)}, middlez: ${fmt(p.middlez)}, ringz: ${fmt(-p.ringz)}, pinkyz: ${fmt(-p.pinkyz)} },
@@ -380,8 +379,11 @@ function buildPoseCode(keyName) {
     },`
 }
 
-// دالة مساعدة لربط زر نسخ
+// ربط زر نسخ + إضافة class للون المخصص
 function bindCopyButton(btn, buildFn, doneKey) {
+  const el = btn.element.querySelector('button')
+  if (el) el.classList.add('copy-btn')
+
   btn.on('click', () => {
     copyToClipboard(buildFn())
       .then(() => showToast(t(doneKey)))
@@ -424,7 +426,7 @@ function animatePose(config, buttonId) {
 // ============================================================
 // setBones
 // ============================================================
-let lastPoseKey = 'crossed-fingers'
+let lastPoseKey = 'raised-hand'
 
 const setBones = () => {
   const b = scene.getObjectByName('Hand').skeleton.bones
@@ -507,7 +509,11 @@ const setBones = () => {
     paneState.tab.pages[1].addButton({ title: '📋', label: t('copy-colors') }),
     buildColorsCode, 'copy-done-colors'
   )
-  paneState.tab.pages[1].addButton({ title: '📦', label: t('copy-pose') }).on('click', () => {
+
+  const poseBtn = paneState.tab.pages[1].addButton({ title: '📦', label: t('copy-pose') })
+  const poseEl = poseBtn.element.querySelector('button')
+  if (poseEl) poseEl.classList.add('copy-btn')
+  poseBtn.on('click', () => {
     copyToClipboard(buildPoseCode(lastPoseKey))
       .then(() => showToast(t('copy-done-pose')))
       .catch(() => showToast(t('copy-fail'), true))
@@ -631,6 +637,9 @@ const setBones = () => {
       animatePose({ ...config, rot }, key)
     })
   })
+
+  // ضمان أن lastPoseKey يشير لوضع موجود فعلاً
+  if (!POSES[lastPoseKey]) lastPoseKey = 'raised-hand'
 }
 
 // ============================================================
