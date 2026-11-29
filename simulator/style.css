@@ -316,55 +316,71 @@ footer a:hover { color: #10b981; border-color: #10b981; }
    دعم الهاتف
    ============================================================ */
 @media only screen and (max-width: 900px) {
-  .poses { padding: 0.5rem; top: 56px; height: calc(100% - 56px); }
-  .poses button { font-size: 0.7rem; padding: 0.4rem 0.8rem; }
+  .topbar { 
+    padding: 0.4rem 0.6rem; 
+    gap: 0.4rem; 
+  }
+  .topbar-title { font-size: 0.95rem; }
+  .topbar-btn { font-size: 0.75rem; padding: 0.35rem 0.6rem; }
+  .topbar-right { gap: 0.3rem; }
+  
+  .poses { padding: 0.5rem; top: 50px; height: calc(100% - 50px); }
+  .poses button { font-size: 0.7rem; padding: 0.4rem 0.7rem; }
   .col-left { width: 32%; }
   .col-right { width: 32%; }
-
-  .topbar { padding: 0.5rem 0.8rem; gap: 0.5rem; }
-  .topbar-title { font-size: 1rem; }
-  .topbar-btn { font-size: 0.8rem; padding: 0.4rem 0.8rem; }
-  .topbar-right { gap: 0.4rem; }
 }
 
 @media only screen and (max-width: 600px) {
+  /* الهيدر على الهواتف */
   .topbar {
-    padding: 0.4rem 0.6rem;
-    flex-wrap: wrap;
+    padding: 0.35rem 0.5rem;
+    flex-wrap: nowrap; /* منع النزول لسطر جديد */
+    justify-content: space-between;
+    gap: 0.5rem;
   }
+
   .topbar-left {
-    width: 100%;
-    justify-content: center;
-    order: 1;
+    flex: 1 1 auto;
+    width: auto;
+    justify-content: flex-start;
   }
+
   .topbar-title {
-    display: block;
-    font-size: 0.95rem;
-    text-align: center;
-    width: 100%;
+    font-size: 0.85rem;
+    text-align: right;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .topbar-right {
-    width: 100%;
-    justify-content: center;
-    order: 2;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-  .topbar-btn {
-    font-size: 0.72rem;
-    padding: 0.35rem 0.7rem;
-    flex: 0 1 auto;
-  }
-  .topbar-btn-primary {
-    flex: 1 1 100%;
-    margin-top: 0.3rem;
+    max-width: 120px; /* تحديد عرض العنوان عشان الأزرار تاخد مكانها */
   }
 
-  .poses { padding: 0.4rem; top: 108px; height: calc(100% - 108px); }
-  .poses button { font-size: 0.6rem; padding: 0.3rem 0.6rem; }
+  .topbar-right {
+    flex: 0 0 auto;
+    width: auto;
+    justify-content: flex-end;
+    flex-wrap: nowrap; /* الأزرار في صف واحد */
+    gap: 0.25rem;
+  }
+
+  .topbar-btn {
+    font-size: 0.68rem; /* تصغير الخط */
+    padding: 0.3rem 0.5rem; /* تصغير الحواف */
+    border-radius: 6px;
+  }
+
+  /* إلغاء عرض زر الصورة الكامل ليكون مدمجاً */
+  .topbar-btn-primary {
+    flex: 0 0 auto; 
+    margin-top: 0;
+  }
+
+  /* إخفاء النصوص الطويلة من الأزرار لتوفير مساحة (اختياري) */
+  /* .topbar-btn { font-size: 0; } 
+  .topbar-btn::before { font-size: 1rem; } */
+
+  /* تعديل مساحة النموذج */
+  .poses { padding: 0.4rem; top: 45px; height: calc(100% - 45px); }
+  .poses button { font-size: 0.6rem; padding: 0.3rem 0.5rem; }
   .col-left { width: 34%; }
   .col-right { width: 34%; }
 
