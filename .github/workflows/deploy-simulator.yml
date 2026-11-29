@@ -1,0 +1,66 @@
+
+name: Deploy MARO and Hand Pose Simulator
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: simulator/package-lock.json
+
+      - name: Install Simulator Dependencies
+        run: npm ci --prefix simulator
+
+      - name: Build Simulator
+        run: npm run build --prefix simulator
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare MARO Website
+        run: |
+          mkdir -p _site
+
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='simulator/node_modules' \
+            --exclude='simulator/dist' \
+            ./ _site/
+
+          rm -rf _site/simulator
+          mkdir -p _site/simulator
+
+          cp -a simulator/dist/. _site/simulator/
+
+      - name: Upload Website Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
