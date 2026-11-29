@@ -152,12 +152,27 @@ Supported Sign Recognition
 │   │   ├── 🖼️ apple-touch-icon.png
 │   │   ├── 🖼️ favicon-32.png
 │   │   ├── 🖼️ icon-192.png
+│   │   ├── 🖼️ icon-512.ico
 │   │   ├── 🖼️ icon-512.png
-│   │   ├── 🖼️ icon-maskable-512.png
-│   │   └── 🖼️ MARO-Smart.png
+│   │   └── 🖼️ icon-maskable-512.png
 │   ├── 📂 images
+│   │   ├── 🖼️ 10k-ohm-carbon-film-resistor.jpg
+│   │   ├── 🖼️ 2x16-lcd-display-mavi-353c.jpg
+│   │   ├── 🖼️ 5-flex-sensors-circuit-design.jpg
+│   │   ├── 🖼️ 5x-10k-ohm-carbon-resistors.jpg
+│   │   ├── 🖼️ 5x-2.2-inch-flex-sensors-electronic-glove.jpg
+│   │   ├── 🖼️ arduino-uno-rev3-board.jpg
+│   │   ├── 🖼️ arduino-uno-rev3-board-1.jpg
+│   │   ├── 🖼️ breadboard.png
+│   │   ├── 🖼️ flex-bend-sensor.jpg
+│   │   ├── 🖼️ flex-sensor-arduino-wiring.jpg
+│   │   ├── 🖼️ flex-sensor-circuit-design.jpg
+│   │   ├── 🖼️ flex-sensor-gloves.jpg
+│   │   ├── 🖼️ flex-sensor-wiring.jpg
 │   │   ├── 🖼️ glove-prototype.png
 │   │   ├── 🖼️ glove-wiring.jpg
+│   │   ├── 🖼️ jumper-wires-connection-set (1).jpg
+│   │   ├── 🖼️ jumper-wires-connection-set (2).jpg
 │   │   ├── 🖼️ sensor-layout.png
 │   │   ├── 🖼️ separator.svg
 │   │   ├── 🖼️ SmartSignPic1.jpg
@@ -211,6 +226,7 @@ Supported Sign Recognition
 │   ├── 🗃️ package-lock.json
 │   ├── 🎨 style.css
 │   └── ⚙️ vite.config.js
+├── 📄 desktop.ini
 ├── 🌐 index.html
 ├── 📄 LICENSE
 ├── 📄 manifest.webmanifest
