@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.1.4"; 
+const CACHE_VERSION = "MARO-V1.1.5"; 
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -55,9 +55,11 @@ const APP_SHELL = [
   "./docs/04_سجل_الاختبار_والصيانة.md",
   "./docs/05_هيكل_المشروع.md",
   "./docs/06_دليل_التشغيل_دون_إنترنت.md",
+  "./docs/scientific-poster.html",
 
   // Firmware
   "./firmware/MARO_Smart_Sign_Glove.ino",
+  "./firmware/MARO_Smart_Sign_Glove.obj",
 
   // Hardware
   "./hardware/جدول_التوصيلات.md",
@@ -69,11 +71,18 @@ const APP_SHELL = [
   "./media/نموذج_القفاز_المركب.png",
   "./media/نموذج_القفاز_الموصلات_الفعلي.png",
 
+  // 3D Hand Simulator
+  "./simulator/",
+  "./simulator/index.html",
+  "./simulator/hand.glb",
+  "./simulator/3.jpg",
+  "./simulator/og.jpg",
+  "./simulator/twitter.jpg",
+
   // Project information
   "./README.md",
   "./LICENSE"
 ];
-
 /* =========================================================
    Helpers
    ========================================================= */
