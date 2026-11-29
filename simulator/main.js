@@ -59,6 +59,15 @@ const TRANSLATIONS = {
     'lbl-pinkyz':    'انتشار الخنصر',
     'loading':       '⏳ جاري تحميل النموذج...',
     'loading-error': '❌ فشل تحميل النموذج. تأكد من وجود hand.glb',
+    'copy-params':   '📋 نسخ قيم PARAMS',
+    'copy-spread':   '📋 نسخ قيم الانتشار',
+    'copy-colors':   '📋 نسخ الألوان',
+    'copy-pose':     '📦 نسخ Pose كامل',
+    'copy-done-params': '✅ تم نسخ قيم PARAMS',
+    'copy-done-spread': '✅ تم نسخ قيم الانتشار',
+    'copy-done-colors': '✅ تم نسخ الألوان',
+    'copy-done-pose':   '✅ تم نسخ الـ Pose الكامل',
+    'copy-fail':     '❌ فشل النسخ',
   },
   en: {
     'app-title':     '🤚 Hand Pose Simulator',
@@ -110,6 +119,15 @@ const TRANSLATIONS = {
     'lbl-pinkyz':    'Pinky spread',
     'loading':       '⏳ Loading 3D model...',
     'loading-error': '❌ Failed to load model. Make sure hand.glb exists.',
+    'copy-params':   '📋 Copy PARAMS',
+    'copy-spread':   '📋 Copy spread',
+    'copy-colors':   '📋 Copy colors',
+    'copy-pose':     '📦 Copy full pose',
+    'copy-done-params': '✅ PARAMS copied',
+    'copy-done-spread': '✅ Spread copied',
+    'copy-done-colors': '✅ Colors copied',
+    'copy-done-pose':   '✅ Full pose copied',
+    'copy-fail':     '❌ Copy failed',
   }
 };
 
@@ -264,6 +282,110 @@ const setMaterials = () => {
 }
 
 // ============================================================
+// نسخ القيم — دوال مساعدة
+// ============================================================
+function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+  }
+  return new Promise((resolve, reject) => {
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+      resolve()
+    } catch (e) {
+      reject(e)
+    }
+  })
+}
+
+function showToast(msg, isError = false) {
+  let toast = document.getElementById('copy-toast')
+  if (!toast) {
+    toast = document.createElement('div')
+    toast.id = 'copy-toast'
+    toast.style.cssText = `
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(10px);
+      background: #22c55e; color: #fff; padding: 10px 22px; border-radius: 999px;
+      font-family: 'Cairo', sans-serif; font-weight: bold; font-size: 14px;
+      z-index: 99999; pointer-events: none; opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    `
+    document.body.appendChild(toast)
+  }
+  toast.style.background = isError ? '#ef4444' : '#22c55e'
+  toast.textContent = msg
+  toast.style.opacity = '1'
+  toast.style.transform = 'translateX(-50%) translateY(0)'
+  clearTimeout(toast._t)
+  toast._t = setTimeout(() => {
+    toast.style.opacity = '0'
+    toast.style.transform = 'translateX(-50%) translateY(10px)'
+  }, 1800)
+}
+
+const hex = (n) => '0x' + n.toString(16).padStart(6, '0')
+
+function buildParamsCode() {
+  const p = PARAMS
+  return `bg: ${hex(p.bg)},
+hand: ${hex(p.hand)},
+shirt: ${hex(p.shirt)},
+vest: ${hex(p.vest)},
+wrist: ${p.wrist.toFixed(2)},
+thumb: ${p.thumb.toFixed(2)},
+index: ${p.index.toFixed(2)},
+middle: ${p.middle.toFixed(2)},
+ring: ${p.ring.toFixed(2)},
+pinky: ${p.pinky.toFixed(2)},
+thumbz: ${p.thumbz.toFixed(2)},
+indexz: ${p.indexz.toFixed(2)},
+middlez: ${p.middlez.toFixed(2)},
+ringz: ${p.ringz.toFixed(2)},
+pinkyz: ${p.pinkyz.toFixed(2)}`
+}
+
+function buildSpreadCode() {
+  const p = PARAMS
+  return `thumbz: ${p.thumbz.toFixed(2)},
+indexz: ${p.indexz.toFixed(2)},
+middlez: ${p.middlez.toFixed(2)},
+ringz: ${p.ringz.toFixed(2)},
+pinkyz: ${p.pinkyz.toFixed(2)}`
+}
+
+function buildColorsCode() {
+  const p = PARAMS
+  return `bg: ${hex(p.bg)},
+hand: ${hex(p.hand)},
+shirt: ${hex(p.shirt)},
+vest: ${hex(p.vest)}`
+}
+
+function buildPoseCode() {
+  const p = PARAMS
+  return `params: { bg: ${hex(p.bg)}, hand: ${hex(p.hand)}, shirt: ${hex(p.shirt)}, vest: ${hex(p.vest)}, wrist: ${p.wrist.toFixed(2)}, thumb: ${p.thumb.toFixed(2)}, index: ${p.index.toFixed(2)}, middle: ${p.middle.toFixed(2)}, ring: ${p.ring.toFixed(2)}, pinky: ${p.pinky.toFixed(2)}, thumbz: ${p.thumbz.toFixed(2)}, indexz: ${p.indexz.toFixed(2)}, middlez: ${p.middlez.toFixed(2)}, ringz: ${p.ringz.toFixed(2)}, pinkyz: ${p.pinkyz.toFixed(2)} },
+pose: { wrist: ${p.wrist.toFixed(2)}, thumb: ${p.thumb.toFixed(2)}, index: ${p.index.toFixed(2)}, middle: ${p.middle.toFixed(2)}, ring: ${p.ring.toFixed(2)}, pinky: ${p.pinky.toFixed(2)}, thumbz: ${p.thumbz.toFixed(2)}, indexz: ${p.indexz.toFixed(2)}, middlez: ${p.middlez.toFixed(2)}, ringz: ${(-p.ringz).toFixed(2)}, pinkyz: ${(-p.pinkyz).toFixed(2)} },
+bg: new THREE.Color(${hex(p.bg)}), hand: new THREE.Color(${hex(p.hand)}), shirt: new THREE.Color(${hex(p.shirt)}), vest: new THREE.Color(${hex(p.vest)}),`
+}
+
+// دالة مساعدة لربط زر نسخ
+function bindCopyButton(btn, buildFn, doneKey) {
+  btn.on('click', () => {
+    copyToClipboard(buildFn())
+      .then(() => showToast(t(doneKey)))
+      .catch(() => showToast(t('copy-fail'), true))
+  })
+}
+
+// ============================================================
 // دالة مساعدة للحركة
 // ============================================================
 function animatePose(config, buttonId) {
@@ -365,6 +487,24 @@ const setBones = () => {
     .on('change', (ev) => pinkyRotations.forEach(r => r.x = ev.value))
   paneState.spread.addInput(PARAMS, 'pinkyz', { label: t('lbl-pinkyz'), min: -0.52, max: -0.25, step: 0.01 })
     .on('change', (ev) => pinkyRotations[0].z = -ev.value)
+
+  // أزرار النسخ
+  bindCopyButton(
+    paneState.clench.addButton({ title: '📋', label: t('copy-params') }),
+    buildParamsCode, 'copy-done-params'
+  )
+  bindCopyButton(
+    paneState.spread.addButton({ title: '📋', label: t('copy-spread') }),
+    buildSpreadCode, 'copy-done-spread'
+  )
+  bindCopyButton(
+    paneState.tab.pages[1].addButton({ title: '📋', label: t('copy-colors') }),
+    buildColorsCode, 'copy-done-colors'
+  )
+  bindCopyButton(
+    paneState.tab.pages[1].addButton({ title: '📦', label: t('copy-pose') }),
+    buildPoseCode, 'copy-done-pose'
+  )
 
   const rot = { wrist: wristRotations, thumb: thumbRotations, index: indexRotations, middle: middleRotations, ring: ringRotations, pinky: pinkyRotations }
 
