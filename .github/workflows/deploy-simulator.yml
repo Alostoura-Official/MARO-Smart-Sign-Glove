@@ -15,34 +15,42 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
-      
+    steps:
+      # 1. Checkout Repository
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      # 2. Setup Node.js
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22.12.0'
           cache: npm
           cache-dependency-path: simulator/package-lock.json
 
+      # 3. Install Simulator Dependencies
       - name: Install Simulator Dependencies
         run: npm ci --prefix simulator
 
+      # 4. Build 3D Simulator
       - name: Build Simulator
         run: npm run build --prefix simulator
 
-
+      # 5. Configure GitHub Pages
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      # 6. Prepare MARO Website
       - name: Prepare MARO Website
         run: |
           mkdir -p _site
@@ -55,14 +63,19 @@ jobs:
             ./ _site/
 
           rm -rf _site/simulator
+
           mkdir -p _site/simulator
 
           cp -a simulator/dist/. _site/simulator/
 
-      - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+      # 7. Upload GitHub Pages Artifact
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+          name: github-pages
 
+      # 8. Deploy Website
       - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
