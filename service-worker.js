@@ -4,12 +4,12 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.3.1
+   Version: V1.3.2
    Automatic Updates + Offline Support
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.3.1";
+const CACHE_VERSION = "MARO-V1.3.2";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -355,32 +355,41 @@ self.addEventListener("activate", event => {
    صفحات HTML
    ========================================================= */
 
-async function networkFirst(request) {
-  const cache = await caches.open(RUNTIME_CACHE);
 
+async function networkFirst(request) {
   try {
     const response = await fetch(request);
 
     if (response.ok) {
+      const cache = await caches.open(RUNTIME_CACHE);
       await saveResponse(cache, request, response);
     }
 
     return response;
 
   } catch (error) {
-    const cached = await caches.match(request);
+    // 1. الصفحة المطلوبة من الكاش
+    const cachedPage = await caches.match(request);
 
-    if (cached) return cached;
+    if (cachedPage) {
+      return cachedPage;
+    }
 
-    const offlineURL = resolveURL("offline.html");
-    const offlinePage = await caches.match(offlineURL.href);
-
-    if (offlinePage) return offlinePage;
-
+    // 2. محاولة عرض الصفحة الرئيسية المخزنة
     const indexURL = resolveURL("index.html");
-    const indexPage = await caches.match(indexURL.href);
+    const cachedIndex = await caches.match(indexURL.href);
 
-    if (indexPage) return indexPage;
+    if (cachedIndex) {
+      return cachedIndex;
+    }
+
+    // 3. عرض صفحة عدم الاتصال كحل أخير
+    const offlineURL = resolveURL("offline.html");
+    const cachedOffline = await caches.match(offlineURL.href);
+
+    if (cachedOffline) {
+      return cachedOffline;
+    }
 
     return new Response(
       "أنت غير متصل بالإنترنت",
@@ -393,6 +402,7 @@ async function networkFirst(request) {
     );
   }
 }
+
 
 /* =========================================================
    STALE WHILE REVALIDATE
