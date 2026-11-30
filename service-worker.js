@@ -4,12 +4,12 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.3.3
+   Version: V1.3.4
    Automatic Updates + Offline Support
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.3.3";
+const CACHE_VERSION = "MARO-V1.3.4";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -356,6 +356,7 @@ self.addEventListener("activate", event => {
    ========================================================= */
 
 
+
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
@@ -368,28 +369,27 @@ async function networkFirst(request) {
     return response;
 
   } catch (error) {
-    // 1. الصفحة المطلوبة من الكاش
+    // الصفحة المطلوبة
     const cachedPage = await caches.match(request);
+    if (cachedPage) return cachedPage;
 
-    if (cachedPage) {
-      return cachedPage;
-    }
+    // الصفحة الرئيسية
+    const indexURL = new URL(
+      "index.html",
+      self.registration.scope
+    );
 
-    // 2. محاولة عرض الصفحة الرئيسية المخزنة
-    const indexURL = resolveURL("index.html");
     const cachedIndex = await caches.match(indexURL.href);
+    if (cachedIndex) return cachedIndex;
 
-    if (cachedIndex) {
-      return cachedIndex;
-    }
+    // صفحة عدم الاتصال كحل أخير
+    const offlineURL = new URL(
+      "offline.html",
+      self.registration.scope
+    );
 
-    // 3. عرض صفحة عدم الاتصال كحل أخير
-    const offlineURL = resolveURL("offline.html");
     const cachedOffline = await caches.match(offlineURL.href);
-
-    if (cachedOffline) {
-      return cachedOffline;
-    }
+    if (cachedOffline) return cachedOffline;
 
     return new Response(
       "أنت غير متصل بالإنترنت",
