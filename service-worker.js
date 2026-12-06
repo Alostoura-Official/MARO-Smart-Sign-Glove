@@ -1,5 +1,4 @@
 "use strict";
-
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
