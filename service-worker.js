@@ -5,7 +5,7 @@
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.9.2";
+const CACHE_VERSION = "MARO-V1.9.3";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -94,6 +94,13 @@ const APP_SHELL = [
   "./docs/05_هيكل_المشروع.md",
   "./docs/06_دليل_التشغيل_دون_إنترنت.md",
   "./docs/scientific-poster.html",
+
+  "./firmware/Arduino/Maro_Ar/Maro_Ar.ino",
+  "./firmware/Arduino/Maro_En/Maro_En.ino",
+  "./firmware/Arduino/Auto_Calibration/Auto_Calibration.ino",
+  "./firmware/Arduino/Flex_Sensors_Reading_Test/Flex_Sensors_Reading_Test.ino",
+  "./firmware/Arduino/Hardware_Test/Hardware_Test.ino",
+ "./firmware/Arduino/libraries/MaroArabic/MaroArabic.h",
 
   "./firmware/MARO_Smart_Sign_Glove.obj",
   "./firmware/MARO_Smart_Sign_Glove_ESP32.ino",
