@@ -46,7 +46,7 @@ if (menuToggle && mainNav) {
 }
 
 /* =========================================================
-   اختبار اتصال USB Serial
+   اختبار اتصال USB Serial — دعم Arduino UNO Rev3 + ESP32
    ========================================================= */
 const connectBtn = document.getElementById('connectBtn');
 const disconnectBtn = document.getElementById('disconnectBtn');
@@ -55,11 +55,43 @@ const lineCount = document.getElementById('lineCount');
 const connectionDot = document.getElementById('connectionDot');
 const connectionText = document.getElementById('connectionText');
 const serialSupport = document.getElementById('serialSupport');
+const boardTypeSelect = document.getElementById('boardType');
+const baudLabel = document.getElementById('baudLabel');
+const baudHint = document.getElementById('baudHint');
 
 let serialPort = null;
 let reader = null;
 let keepReading = false;
 let serialLines = 0;
+
+// إعدادات كل لوحة
+const BOARD_CONFIG = {
+  uno: {
+    name: 'Arduino UNO Rev3',
+    baudRate: 115200,   // غيّرها إلى 9600 إذا كان الكود المرفوع يستخدم Serial.begin(9600)
+    hint: 'سرعة الاتصال: 115200 (Arduino UNO Rev3).'
+  },
+  esp32: {
+    name: 'ESP32-WROOM-32',
+    baudRate: 115200,
+    hint: 'سرعة الاتصال: 115200 (ESP32).'
+  }
+};
+
+function currentBoard() {
+  const key = boardTypeSelect?.value || 'uno';
+  return BOARD_CONFIG[key] || BOARD_CONFIG.uno;
+}
+
+function refreshBoardUI() {
+  const cfg = currentBoard();
+  if (baudLabel) baudLabel.textContent = `${cfg.baudRate} baud`;
+  if (baudHint) baudHint.textContent = cfg.hint;
+}
+if (boardTypeSelect) {
+  boardTypeSelect.addEventListener('change', refreshBoardUI);
+  refreshBoardUI();
+}
 
 if (connectBtn && serialSupport) {
   if (!('serial' in navigator)) {
@@ -86,14 +118,18 @@ function addSerialLine(line) {
 if (connectBtn) {
   connectBtn.addEventListener('click', async () => {
     if (!('serial' in navigator)) return;
+    const cfg = currentBoard();
     try {
       serialPort = await navigator.serial.requestPort();
-      await serialPort.open({ baudRate: 115200 });
+      await serialPort.open({ baudRate: cfg.baudRate });
+
       if (connectionDot && connectionDot.parentElement) connectionDot.parentElement.classList.add('connected');
-      if (connectionText) connectionText.textContent = 'متصل بلوحة ESP32';
+      if (connectionText) connectionText.textContent = `متصل بلوحة ${cfg.name}`;
       connectBtn.disabled = true;
       if (disconnectBtn) disconnectBtn.disabled = false;
       keepReading = true;
+
+      addSerialLine(`🟢 متصل بـ ${cfg.name} @ ${cfg.baudRate} baud`);
 
       const decoder = new TextDecoderStream();
       const closed = serialPort.readable.pipeTo(decoder.writable);
@@ -133,16 +169,16 @@ if (disconnectBtn) disconnectBtn.addEventListener('click', closeSerial);
 window.addEventListener('beforeunload', () => { if (reader) reader.cancel().catch(() => {}); });
 
 /* =========================================================
-   اختبار المعرفة (Quiz)
+   اختبار المعرفة (Quiz) — محدث لـ Arduino UNO Rev3
    ========================================================= */
 const questions = [
-  { q: 'ما المتحكم الرئيسي المستخدم في القفاز؟', a: ['Arduino UNO', 'ESP32-WROOM-32', 'Raspberry Pi', 'STM32'], c: 1, e: 'ESP32 هو وحدة المعالجة والتحكم الرئيسية في التصميم.' },
+  { q: 'ما المتحكم الرئيسي المستخدم في القفاز؟', a: ['Arduino UNO Rev3', 'ESP32-WROOM-32', 'Raspberry Pi', 'STM32'], c: 0, e: 'Arduino UNO Rev3 هو وحدة المعالجة والتحكم الرئيسية في التصميم الحالي.' },
   { q: 'كم عدد حساسات الانحناء Flex Sensors؟', a: ['حساس واحد', 'ثلاثة حساسات', 'خمسة حساسات', 'عشرة حساسات'], c: 2, e: 'يوجد حساس لكل إصبع من أصابع اليد الخمسة.' },
   { q: 'ما وظيفة وحدة MPU6050؟', a: ['تشغيل ملفات الصوت', 'قياس الحركة والتسارع والدوران', 'شحن البطارية', 'عرض النصوص'], c: 1, e: 'تقيس MPU6050 التسارع والدوران للمساعدة في تحديد اتجاه اليد وحركتها.' },
-  { q: 'ما وظيفة شاشة OLED؟', a: ['عرض اسم الإشارة وحالة النظام', 'قياس انحناء الإصبع', 'تخزين ملفات MP3', 'شحن القفاز'], c: 0, e: 'شاشة SSD1306 تعرض حالة النظام واسم الإشارة المتعرف عليها.' },
+  { q: 'ما وظيفة شاشة LCD 16x2؟', a: ['عرض اسم الإشارة وحالة النظام', 'قياس انحناء الإصبع', 'تخزين ملفات MP3', 'شحن القفاز'], c: 0, e: 'شاشة LCD 16x2 تعرض حالة النظام واسم الإشارة المتعرف عليها.' },
   { q: 'ما وظيفة DFPlayer Mini؟', a: ['قراءة حركة اليد', 'تشغيل ملفات MP3', 'معايرة Flex', 'تخزين قوالب الإشارات'], c: 1, e: 'يشغل ملفات صوتية مسجلة مسبقا من بطاقة microSD.' },
   { q: 'كيف يتعرف النموذج الحالي على الإشارات؟', a: ['يفهم أي إشارة تلقائيا', 'يقارن القراءات بقوالب ثابتة تم تدريبها', 'يرسل الفيديو إلى الإنترنت', 'يستخدم ChatGPT مباشرة'], c: 1, e: 'النسخة الحالية تستخدم مطابقة رقمية لقوالب ثابتة؛ لا تستخدم نموذجا للذكاء الاصطناعي بعد.' },
-  { q: 'ما الإجراء الصحيح قبل توصيل حساسات Flex بمداخل ESP32؟', a: ['توصيل 5V مباشرة إلى GPIO', 'استخدام مقسم جهد وضمان ألا يتجاوز دخل GPIO 3.3V', 'إزالة مقاومات الحماية', 'توصيل الحساس بالسماعة'], c: 1, e: 'يجب استخدام مقسم جهد لكل حساس وألا يتجاوز جهد أي GPIO مستوى 3.3V.' },
+  { q: 'ما الإجراء الصحيح قبل توصيل حساسات Flex بمداخل Arduino UNO؟', a: ['توصيل 5V مباشرة إلى GPIO', 'استخدام مقسم جهد وضمان ألا يتجاوز دخل Analog 5V', 'إزالة مقاومات الحماية', 'توصيل الحساس بالسماعة'], c: 1, e: 'يجب استخدام مقسم جهد لكل حساس وألا يتجاوز جهد دخل Analog 5V (Arduino UNO يتحمل 5V على Analog، لكن مقسم الجهد يحمي الحساس).' },
   { q: 'هل النموذج الحالي مترجم كامل ومعتمد للغة الإشارة المصرية؟', a: ['نعم، لكل الإشارات', 'نعم، مع فهم الجمل', 'لا، هو نموذج أولي لإشارات ثابتة مدربة', 'لا يحتاج إلى اختبار'], c: 2, e: 'يجب جمع بيانات حقيقية والتحقق من معاني الإشارات ودقتها بالتعاون مع مستخدمي لغة الإشارة المصرية.' }
 ];
 
