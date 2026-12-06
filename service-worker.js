@@ -1,15 +1,16 @@
-
 "use strict";
 
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.3.6
-   Automatic Updates + Offline Support
+   Version: V1.3.7
+   - Root site works fully offline
+   - Simulator failure NEVER affects the root site
+   - Isolated non-blocking simulator retry (background)
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.3.6";
+const CACHE_VERSION = "MARO-V1.3.7";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -17,8 +18,9 @@ const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
 const MAX_RUNTIME_ITEMS = 250;
 
 /* =========================================================
-   REQUIRED FILES
-   فشل أي ملف أساسي يمنع تثبيت النسخة الجديدة
+   REQUIRED FILES (ROOT ONLY)
+   فشل أي ملف هنا يمنع التثبيت — لكنها ملفات الجذر فقط
+   ولا تحتوي أي شيء من simulator/
    ========================================================= */
 
 const REQUIRED_FILES = [
@@ -32,23 +34,26 @@ const REQUIRED_FILES = [
   "./assets/js/app.js",
   "./assets/js/camera.js",
   "./assets/js/pwa.js",
-  "./assets/js/quiz.js",
-
-  // 3D Simulator core
-  "./simulator/",
-  "./simulator/index.html",
-  "./simulator/hand.glb",
-  "./simulator/3.jpg"
+  "./assets/js/quiz.js"
 ];
 
 /* =========================================================
-   APPLICATION SHELL
-   الملفات الإضافية التي يتم تخزينها مسبقا
+   SIMULATOR FILES (OPTIONAL — FULLY ISOLATED)
+   ========================================================= */
+
+const SIMULATOR_FILES = [
+  "./simulator/index.html",
+  "./simulator/hand.glb",
+  "./simulator/3.jpg",
+  "./simulator/og.jpg",
+  "./simulator/twitter.jpg"
+];
+
+/* =========================================================
+   APPLICATION SHELL (OPTIONAL)
    ========================================================= */
 
 const APP_SHELL = [
-  ...REQUIRED_FILES,
-
   "./",
 
   // Icons
@@ -113,10 +118,6 @@ const APP_SHELL = [
   "./media/نموذج_القفاز_المركب.png",
   "./media/نموذج_القفاز_الموصلات_الفعلي.png",
 
-  // Simulator public output
-  "./simulator/og.jpg",
-  "./simulator/twitter.jpg",
-
   // Project Information
   "./README.md",
   "./LICENSE"
@@ -139,9 +140,7 @@ function isAllowedExternal(url) {
 
   return (
     ALLOWED_EXTERNAL_HOSTS.some(
-      allowed =>
-        host === allowed ||
-        host.endsWith("." + allowed)
+      allowed => host === allowed || host.endsWith("." + allowed)
     ) ||
     host.includes("mediapipe")
   );
@@ -152,7 +151,7 @@ function isAllowedExternal(url) {
    ========================================================= */
 
 function resolveURL(path) {
-  return new URL(path, self.registration.scope);
+  return new URL(path, self.location.href);
 }
 
 function isSameOrigin(url) {
@@ -167,9 +166,7 @@ function isHtmlRequest(request) {
 }
 
 function isStaticAsset(url) {
-  return /\.(css|js|mjs|json|webmanifest|wasm|map)$/i.test(
-    url.pathname
-  );
+  return /\.(css|js|mjs|json|webmanifest|wasm|map)$/i.test(url.pathname);
 }
 
 function isImageOrMedia(url) {
@@ -178,26 +175,22 @@ function isImageOrMedia(url) {
   );
 }
 
+function isSimulatorRequest(url) {
+  return url.pathname.includes("/simulator/");
+}
+
 /* =========================================================
    CACHE HELPERS
    ========================================================= */
 
 async function saveResponse(cache, request, response) {
   if (!response) return;
-
-  // لا نخزن الاستجابات الجزئية باعتبارها ملفات كاملة
-  if (response.status !== 200 && response.type !== "opaque") {
-    return;
-  }
+  if (response.status !== 200 && response.type !== "opaque") return;
 
   try {
     await cache.put(request, response.clone());
   } catch (error) {
-    console.warn(
-      "[MARO SW] Cache save failed:",
-      request.url,
-      error
-    );
+    console.warn("[MARO SW] Cache save failed:", request.url, error);
   }
 }
 
@@ -210,15 +203,126 @@ async function trimRuntimeCache() {
   const excess = keys.length - MAX_RUNTIME_ITEMS;
 
   await Promise.all(
-    keys.slice(0, excess).map(request =>
-      cache.delete(request)
-    )
+    keys.slice(0, excess).map(request => cache.delete(request))
   );
 }
 
 /* =========================================================
+   SIMULATOR OFFLINE FALLBACK PAGE
+   ========================================================= */
+
+function simulatorOfflineResponse() {
+  const html = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحاكي غير متاح دون اتصال</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#071629;color:#fff;
+       display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px}
+  .card{max-width:520px}
+  h1{font-size:22px;margin:0 0 12px}
+  p{color:#b9c7d6;line-height:1.7;margin:0 0 20px}
+  a{display:inline-block;padding:10px 18px;background:#4fc3f7;color:#071629;
+    border-radius:10px;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>المحاكي غير متاح دون اتصال</h1>
+    <p>لم يتم تخزين ملفات المحاكي بعد. يرجى فتح صفحة المحاكي مرة واحدة أثناء الاتصال بالإنترنت، ثم ستعمل دون اتصال.</p>
+    <a href="./">العودة إلى الصفحة الرئيسية</a>
+  </div>
+</body>
+</html>`;
+
+  return new Response(html, {
+    status: 503,
+    headers: { "Content-Type": "text/html; charset=utf-8" }
+  });
+}
+
+/* =========================================================
+   SIMULATOR RETRY STATE (ISOLATED)
+   ========================================================= */
+
+const SIM_RETRY_MAX = 3;
+const SIM_RETRY_TIMEOUT_MS = 20000;
+
+let simRetryCount = 0;
+let simRetryInFlight = false;
+let simFullyCached = false;
+
+/* =========================================================
+   TRY CACHE SIMULATOR ONCE (BACKGROUND)
+   لا تُنتظر، لا تحجب، لا تكسر أي طلب
+   ========================================================= */
+
+async function tryCacheSimulatorOnce() {
+  if (simFullyCached) return;
+  if (simRetryInFlight) return;
+  if (simRetryCount >= SIM_RETRY_MAX) return;
+
+  simRetryInFlight = true;
+  simRetryCount++;
+
+  const timeoutPromise = new Promise((_, reject) =>
+    setTimeout(
+      () => reject(new Error("Simulator retry timeout")),
+      SIM_RETRY_TIMEOUT_MS
+    )
+  );
+
+  try {
+    const cache = await caches.open(SHELL_CACHE);
+
+    const work = (async () => {
+      const results = await Promise.allSettled(
+        SIMULATOR_FILES.map(async path => {
+          const url = resolveURL(path);
+
+          // موجود مسبقًا؟ لا تعده
+          const existing = await cache.match(url.href);
+          if (existing) return;
+
+          const response = await fetch(url.href, { cache: "reload" });
+          if (!response.ok) {
+            throw new Error(`${path} (${response.status})`);
+          }
+          await cache.put(url.href, response);
+        })
+      );
+
+      const failed = results.filter(r => r.status === "rejected");
+
+      if (failed.length === 0) {
+        simFullyCached = true;
+        console.log("[MARO SW] Simulator fully cached ✅ (retry)");
+      } else {
+        console.warn(
+          `[MARO SW] Simulator retry ${simRetryCount}/${SIM_RETRY_MAX}:`,
+          failed.map(f => f.reason?.message || f.reason)
+        );
+      }
+    })();
+
+    await Promise.race([work, timeoutPromise]);
+  } catch (error) {
+    console.warn(
+      "[MARO SW] Simulator retry stopped:",
+      error?.message || error
+    );
+  } finally {
+    simRetryInFlight = false;
+  }
+}
+
+/* =========================================================
    INSTALL
-   تثبيت الملفات الأساسية أولا
+   1) الجذر الإلزامي (فشله = فشل التثبيت)
+   2) المحاكي (اختياري — فشله لا يؤثر)
+   3) الملفات الإضافية (اختيارية)
    ========================================================= */
 
 self.addEventListener("install", event => {
@@ -226,14 +330,11 @@ self.addEventListener("install", event => {
     (async () => {
       const cache = await caches.open(SHELL_CACHE);
 
+      /* ---------- 1) الجذر الإلزامي ---------- */
       try {
-        // تحميل الملفات الأساسية
         for (const path of REQUIRED_FILES) {
           const url = resolveURL(path);
-
-          const response = await fetch(url.href, {
-            cache: "reload"
-          });
+          const response = await fetch(url.href, { cache: "reload" });
 
           if (!response.ok || response.type === "opaque") {
             throw new Error(
@@ -244,38 +345,70 @@ self.addEventListener("install", event => {
           await cache.put(url.href, response);
         }
 
-        console.log(
-          "[MARO SW] Required files installed"
-        );
+        console.log("[MARO SW] Required (root) files installed ✅");
+      } catch (error) {
+        await caches.delete(SHELL_CACHE);
+        console.error("[MARO SW] Installation failed (root):", error);
+        throw error;
+      }
 
-        // تحميل الملفات الإضافية
-        const optionalFiles = [
-          ...new Set(APP_SHELL)
-        ].filter(path => !REQUIRED_FILES.includes(path));
-
-        const results = await Promise.allSettled(
-          optionalFiles.map(async path => {
+      /* ---------- 2) المحاكي (اختياري بالكامل) ---------- */
+      try {
+        const simulatorResults = await Promise.allSettled(
+          SIMULATOR_FILES.map(async path => {
             const url = resolveURL(path);
-
-            if (!isSameOrigin(url)) return;
-
-            const response = await fetch(url.href, {
-              cache: "reload"
-            });
+            const response = await fetch(url.href, { cache: "reload" });
 
             if (!response.ok) {
-              throw new Error(
-                `${path} (${response.status})`
-              );
+              throw new Error(`${path} (${response.status})`);
             }
 
             await cache.put(url.href, response);
           })
         );
 
-        const failed = results.filter(
-          result => result.status === "rejected"
+        const simFailed = simulatorResults.filter(
+          r => r.status === "rejected"
         );
+
+        if (simFailed.length === 0) {
+          simFullyCached = true;
+          console.log("[MARO SW] Simulator: fully cached ✅");
+        } else {
+          console.warn(
+            `[MARO SW] Simulator: ${
+              SIMULATOR_FILES.length - simFailed.length
+            }/${SIMULATOR_FILES.length} cached (will retry in background)`
+          );
+        }
+      } catch (simError) {
+        // أي خطأ غير متوقع هنا لا يجب أن يكسر التثبيت
+        console.warn(
+          "[MARO SW] Simulator install stage skipped:",
+          simError?.message || simError
+        );
+      }
+
+      /* ---------- 3) الملفات الإضافية ---------- */
+      try {
+        const optionalFiles = [...new Set(APP_SHELL)].filter(
+          path => !REQUIRED_FILES.includes(path)
+        );
+
+        const results = await Promise.allSettled(
+          optionalFiles.map(async path => {
+            const url = resolveURL(path);
+            if (!isSameOrigin(url)) return;
+
+            const response = await fetch(url.href, { cache: "reload" });
+            if (!response.ok) {
+              throw new Error(`${path} (${response.status})`);
+            }
+            await cache.put(url.href, response);
+          })
+        );
+
+        const failed = results.filter(r => r.status === "rejected");
 
         console.log(
           `[MARO SW] Optional files: ${
@@ -286,31 +419,24 @@ self.addEventListener("install", event => {
         if (failed.length) {
           console.warn(
             "[MARO SW] Optional files not cached:",
-            failed
+            failed.map(f => f.reason?.message || f.reason)
           );
         }
-
-        // التحديث التلقائي
-        await self.skipWaiting();
-
-      } catch (error) {
-        // حذف الكاش غير المكتمل فقط
-        await caches.delete(SHELL_CACHE);
-
-        console.error(
-          "[MARO SW] Installation failed:",
-          error
+      } catch (optError) {
+        console.warn(
+          "[MARO SW] Optional stage skipped:",
+          optError?.message || optError
         );
-
-        throw error;
       }
+
+      /* ---------- 4) تفعيل فوري ---------- */
+      await self.skipWaiting();
     })()
   );
 });
 
 /* =========================================================
    ACTIVATE
-   تفعيل النسخة الجديدة وحذف النسخ القديمة
    ========================================================= */
 
 self.addEventListener("activate", event => {
@@ -318,23 +444,19 @@ self.addEventListener("activate", event => {
     (async () => {
       const keys = await caches.keys();
 
-      const oldCaches = keys.filter(key =>
-        key.startsWith(`${CACHE_PREFIX}-`) &&
-        key !== SHELL_CACHE &&
-        key !== RUNTIME_CACHE
+      const oldCaches = keys.filter(
+        key =>
+          key.startsWith(`${CACHE_PREFIX}-`) &&
+          key !== SHELL_CACHE &&
+          key !== RUNTIME_CACHE
       );
 
-      await Promise.all(
-        oldCaches.map(key => caches.delete(key))
-      );
+      await Promise.all(oldCaches.map(key => caches.delete(key)));
 
       await self.clients.claim();
 
-      console.log(
-        `[MARO SW] Active: ${CACHE_VERSION}`
-      );
+      console.log(`[MARO SW] Active: ${CACHE_VERSION}`);
 
-      // إبلاغ الصفحات بالنسخة الجديدة
       const clients = await self.clients.matchAll({
         type: "window",
         includeUncontrolled: true
@@ -346,18 +468,22 @@ self.addEventListener("activate", event => {
           version: CACHE_VERSION
         });
       }
+
+      // محاولة إضافية بعد التفعيل (معزولة تمامًا)
+      if (!simFullyCached) {
+        tryCacheSimulatorOnce().catch(() => undefined);
+      }
     })()
   );
 });
 
 /* =========================================================
-   NETWORK FIRST
-   صفحات HTML
+   NETWORK FIRST (HTML)
    ========================================================= */
 
-
-
 async function networkFirst(request) {
+  const url = new URL(request.url);
+
   try {
     const response = await fetch(request);
 
@@ -367,118 +493,95 @@ async function networkFirst(request) {
     }
 
     return response;
-
   } catch (error) {
-    // الصفحة المطلوبة
     const cachedPage = await caches.match(request);
     if (cachedPage) return cachedPage;
 
-    // الصفحة الرئيسية
-    const indexURL = new URL(
-      "index.html",
-      self.registration.scope
-    );
-
+    const indexURL = new URL("index.html", self.location.href);
     const cachedIndex = await caches.match(indexURL.href);
     if (cachedIndex) return cachedIndex;
 
-    // صفحة عدم الاتصال كحل أخير
-    const offlineURL = new URL(
-      "offline.html",
-      self.registration.scope
-    );
-
+    const offlineURL = new URL("offline.html", self.location.href);
     const cachedOffline = await caches.match(offlineURL.href);
     if (cachedOffline) return cachedOffline;
 
-    return new Response(
-      "أنت غير متصل بالإنترنت",
-      {
-        status: 503,
-        headers: {
-          "Content-Type": "text/plain; charset=utf-8"
-        }
-      }
-    );
+    if (isSimulatorRequest(url)) {
+      return simulatorOfflineResponse();
+    }
+
+    return new Response("أنت غير متصل بالإنترنت", {
+      status: 503,
+      headers: { "Content-Type": "text/plain; charset=utf-8" }
+    });
   }
 }
 
-
 /* =========================================================
-   STALE WHILE REVALIDATE
-   تسجيل waitUntil قبل أي await
+   STALE WHILE REVALIDATE (CSS/JS)
    ========================================================= */
 
 function staleWhileRevalidate(request, event) {
-  const cachePromise = caches.open(RUNTIME_CACHE);
-
-  const updatePromise = cachePromise
-    .then(cache => fetch(request).then(async response => {
+  const updatePromise = (async () => {
+    const cache = await caches.open(RUNTIME_CACHE);
+    try {
+      const response = await fetch(request);
       await saveResponse(cache, request, response);
       return response;
-    }))
-    .catch(() => null);
+    } catch {
+      return null;
+    }
+  })();
 
-  // يجب تسجيل المهمة قبل انتهاء حدث fetch
+  // سجّل waitUntil فورًا قبل أي await
   event.waitUntil(
-    updatePromise.then(() => undefined)
+    updatePromise.then(() => undefined).catch(() => undefined)
   );
 
   return (async () => {
     const cached = await caches.match(request);
-
     if (cached) return cached;
 
     const response = await updatePromise;
 
-    return response || new Response(
-      "Resource unavailable offline",
-      {
+    return (
+      response ||
+      new Response("Resource unavailable offline", {
         status: 503,
-        headers: {
-          "Content-Type": "text/plain; charset=utf-8"
-        }
-      }
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      })
     );
   })();
 }
 
 /* =========================================================
-   CACHE FIRST
-   الصور والخطوط والنماذج
+   CACHE FIRST (Images / Fonts / Models)
    ========================================================= */
 
 async function cacheFirst(request) {
   const cached = await caches.match(request);
-
   if (cached) return cached;
 
   const cache = await caches.open(RUNTIME_CACHE);
 
   try {
     const response = await fetch(request);
-
     await saveResponse(cache, request, response);
-
     await trimRuntimeCache();
-
     return response;
-
   } catch (error) {
-    return new Response(
-      "Resource unavailable offline",
-      {
-        status: 503,
-        headers: {
-          "Content-Type": "text/plain; charset=utf-8"
-        }
-      }
-    );
+    if (isSimulatorRequest(new URL(request.url))) {
+      return simulatorOfflineResponse();
+    }
+
+    return new Response("Resource unavailable offline", {
+      status: 503,
+      headers: { "Content-Type": "text/plain; charset=utf-8" }
+    });
   }
 }
 
 /* =========================================================
-   NETWORK FIRST FOR OTHER RESOURCES
+   NETWORK FIRST (Other same-origin)
    ========================================================= */
 
 async function networkFirstResource(request) {
@@ -493,43 +596,37 @@ async function networkFirstResource(request) {
     }
 
     return response;
-
   } catch (error) {
     const cached = await caches.match(request);
 
-    return cached || new Response(
-      "Resource unavailable offline",
-      { status: 503 }
-    );
+    if (cached) return cached;
+
+    if (isSimulatorRequest(new URL(request.url))) {
+      return simulatorOfflineResponse();
+    }
+
+    return new Response("Resource unavailable offline", { status: 503 });
   }
 }
 
 /* =========================================================
    HTTP RANGE SUPPORT
-   دعم الموارد التي تطلب أجزاء من الملفات
    ========================================================= */
 
 function parseRange(header, size) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header || "");
-
   if (!match) return null;
 
-  let start;
-  let end;
+  let start, end;
 
   if (match[1] === "") {
     const suffix = Number(match[2]);
-
     if (!suffix || suffix < 0) return null;
-
     start = Math.max(size - suffix, 0);
     end = size - 1;
-
   } else {
     start = Number(match[1]);
-    end = match[2] === ""
-      ? size - 1
-      : Math.min(Number(match[2]), size - 1);
+    end = match[2] === "" ? size - 1 : Math.min(Number(match[2]), size - 1);
   }
 
   if (
@@ -546,27 +643,20 @@ function parseRange(header, size) {
 }
 
 async function createRangeResponse(fullResponse, rangeHeader) {
-  if (fullResponse.status !== 200) {
-    return fullResponse;
-  }
+  if (fullResponse.status !== 200) return fullResponse;
 
   const buffer = await fullResponse.arrayBuffer();
   const size = buffer.byteLength;
   const range = parseRange(rangeHeader, size);
 
   if (!range) {
-    return new Response(
-      "Unsupported byte range",
-      { status: 416 }
-    );
+    return new Response("Unsupported byte range", { status: 416 });
   }
 
   if (range.invalid) {
     return new Response(null, {
       status: 416,
-      headers: {
-        "Content-Range": `bytes */${size}`
-      }
+      headers: { "Content-Range": `bytes */${size}` }
     });
   }
 
@@ -578,29 +668,21 @@ async function createRangeResponse(fullResponse, rangeHeader) {
   headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
   headers.set("Content-Length", String(end - start + 1));
 
-  return new Response(
-    buffer.slice(start, end + 1),
-    {
-      status: 206,
-      statusText: "Partial Content",
-      headers
-    }
-  );
+  return new Response(buffer.slice(start, end + 1), {
+    status: 206,
+    statusText: "Partial Content",
+    headers
+  });
 }
 
 async function handleRangeRequest(request) {
-  const fullRequest = new Request(request.url, {
-    method: "GET"
-  });
+  const fullRequest = new Request(request.url, { method: "GET" });
 
   try {
-    // محاولة استخدام الملف الكامل المخزن
     let fullResponse = await caches.match(fullRequest);
 
     if (!fullResponse) {
-      // تنزيل الملف كاملا بدلا من تخزين جزء منه
       const headers = new Headers(request.headers);
-
       headers.delete("Range");
       headers.delete("If-Range");
       headers.delete("If-None-Match");
@@ -618,12 +700,7 @@ async function handleRangeRequest(request) {
 
       if (fullResponse.status === 200) {
         const cache = await caches.open(RUNTIME_CACHE);
-
-        await saveResponse(
-          cache,
-          fullRequest,
-          fullResponse
-        );
+        await cache.put(fullRequest, fullResponse.clone());
       }
     }
 
@@ -631,12 +708,14 @@ async function handleRangeRequest(request) {
       fullResponse,
       request.headers.get("Range")
     );
-
   } catch (error) {
-    return new Response(
-      "Range resource unavailable offline",
-      { status: 503 }
-    );
+    if (isSimulatorRequest(new URL(request.url))) {
+      return simulatorOfflineResponse();
+    }
+
+    return new Response("Range resource unavailable offline", {
+      status: 503
+    });
   }
 }
 
@@ -651,23 +730,35 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
 
-  if (!isSameOrigin(url) && !isAllowedExternal(url)) {
-    return;
+  if (!isSameOrigin(url) && !isAllowedExternal(url)) return;
+
+  /* ---------- إعادة محاولة المحاكي (معزولة تمامًا) ---------- */
+  // تُطلق فقط لطلبات HTML من الجذر، ولا تنتظرها الصفحة
+  if (
+    isSameOrigin(url) &&
+    isHtmlRequest(request) &&
+    !isSimulatorRequest(url) &&
+    !simFullyCached &&
+    !simRetryInFlight &&
+    simRetryCount < SIM_RETRY_MAX
+  ) {
+    event.waitUntil(
+      tryCacheSimulatorOnce().catch(() => undefined)
+    );
   }
 
-  // HTML pages
+  /* ---------- المعالجة العادية ---------- */
+
   if (isHtmlRequest(request)) {
     event.respondWith(networkFirst(request));
     return;
   }
 
-  // External resources
   if (isAllowedExternal(url)) {
     event.respondWith(cacheFirst(request));
     return;
   }
 
-  // Range requests for local media and 3D files
   if (
     isSameOrigin(url) &&
     request.headers.has("Range") &&
@@ -677,25 +768,18 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // CSS / JS / JSON / WASM
   if (isStaticAsset(url)) {
-    event.respondWith(
-      staleWhileRevalidate(request, event)
-    );
+    event.respondWith(staleWhileRevalidate(request, event));
     return;
   }
 
-  // Images / Fonts / Models / Media
   if (isImageOrMedia(url)) {
     event.respondWith(cacheFirst(request));
     return;
   }
 
-  // Other same-origin resources
   if (isSameOrigin(url)) {
-    event.respondWith(
-      networkFirstResource(request)
-    );
+    event.respondWith(networkFirstResource(request));
   }
 });
 
@@ -714,6 +798,4 @@ self.addEventListener("message", event => {
   }
 });
 
-console.log(
-  `[MARO SW] Loaded ${CACHE_VERSION}`
-);
+console.log(`[MARO SW] Loaded ${CACHE_VERSION}`);
