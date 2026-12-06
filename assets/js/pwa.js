@@ -2,7 +2,7 @@
    MARO PWA — Connection Status + Service Worker Registration
    المسؤوليات:
    - حالة الاتصال (online/offline)
-   - تسجيل Service Worker + التحديث التلقائي
+   - تسجيل Service Worker + التحديث التلقائي مع إشعار مرئي
    - لا يدير التثبيت (يديره app.js)
    ========================================================= */
 (() => {
@@ -29,6 +29,35 @@
   window.addEventListener('online', updateConnection);
   window.addEventListener('offline', updateConnection);
   updateConnection();
+
+  /* =========================================================
+     دالة احتياطية لإظهار إشعار التحديث (خارج نطاق التسجيل)
+     ========================================================= */
+  function showUpdateBanner() {
+    // لا نضيف أكثر من إشعار واحد
+    if (document.getElementById('swUpdateBanner')) return;
+
+    const banner = document.createElement('div');
+    banner.id = 'swUpdateBanner';
+    banner.innerHTML = '🔄 <b>جاري تحديث الصفحة...</b><br><small>سيتم إعادة التحميل تلقائياً خلال لحظات</small>';
+    banner.style.cssText = `
+      position: fixed;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.5);
+      z-index: 300000;
+      animation: swBannerIn 0.4s ease;
+    `;
+    document.body.appendChild(banner);
+  }
 
   /* =========================================================
      Service Worker Registration — AUTO UPDATE
@@ -76,11 +105,22 @@
           });
         });
 
-        /* ---------- 5) عند تغيير المتحكم → إعادة تحميل تلقائية ---------- */
+        /* ---------- 5) عند تغيير المتحكم → إشعار + إعادة تحميل مؤجلة ---------- */
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           if (refreshing) return;
           refreshing = true;
-          window.location.reload();
+
+          // ✅ إظهار إشعار للمستخدم قبل إعادة التحميل
+          if (typeof window.showToast === 'function') {
+            window.showToast('🔄 جاري تحديث الصفحة إلى نسخة جديدة...', 'info', 2500);
+          } else {
+            showUpdateBanner();
+          }
+
+          // ✅ تأخير إعادة التحميل 2.5 ثانية ليتمكن المستخدم من رؤية الإشعار
+          setTimeout(() => {
+            window.location.reload();
+          }, 2500);
         });
 
         /* ---------- 6) استقبال رسائل SW ---------- */
@@ -89,6 +129,7 @@
             console.log('[MARO PWA] SW activated:', event.data.version);
           }
         });
+
       } catch (error) {
         console.error('MARO service worker registration failed:', error);
         if (statusText) statusText.textContent = 'تعذر تفعيل التخزين دون اتصال';
