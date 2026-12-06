@@ -397,3 +397,4 @@ firmware/MARO_Smart_Sign_Glove.ino
 <p align="center">
   التكنولوجيا وسيلة لجعل التواصل متاحا للجميع
 </p>
+
