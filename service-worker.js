@@ -3,7 +3,7 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.4.1
+   Version: V1.4.2
    - Root site works fully offline
    - Simulator failure NEVER affects the root site
    - Isolated non-blocking simulator retry
@@ -13,7 +13,7 @@
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.4.1";
+const CACHE_VERSION = "MARO-V1.4.2";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -94,8 +94,8 @@ const APP_SHELL = [
   "./assets/images/flex-sensor-gloves.jpg",
   "./assets/images/breadboard.png",
   "./assets/images/5x-2.2-inch-flex-sensors-electronic-glove.jpg",
-  "./assets/images/jumper-wires-connection-set (1).jpg",
-  "./assets/images/jumper-wires-connection-set (2).jpg",
+  "./assets/images/jumper-wires-connection-set-1.jpg",
+  "./assets/images/jumper-wires-connection-set-2.jpg",
   "./assets/images/2x16-lcd-display-mavi-353c.jpg",
 
   // Wiring & Circuit Designs
