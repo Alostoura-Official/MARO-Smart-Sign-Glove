@@ -27,11 +27,11 @@ jobs:
     steps:
       # 1. Checkout Repository
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       # 2. Setup Node.js
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: '22.12.0'
           cache: npm
@@ -41,19 +41,39 @@ jobs:
       - name: Install Simulator Dependencies
         run: npm ci --prefix simulator
 
-      # 4. Build 3D Simulator
+      # 4. Build 3D Simulator (مع تشخيص كامل)
       - name: Build Simulator
-        run: npm run build --prefix simulator
+        run: |
+          echo "=== محتوى simulator/ قبل البناء ==="
+          ls -la simulator/ || true
+          echo ""
+          echo "=== scripts في simulator/package.json ==="
+          node -e "console.log(JSON.stringify(require('./simulator/package.json').scripts, null, 2))" || true
+          echo ""
+          echo "=== بدء البناء ==="
+          npm run build --prefix simulator
+          echo ""
+          echo "=== محتوى simulator/ بعد البناء ==="
+          ls -la simulator/ || true
+          echo ""
+          echo "=== محتوى simulator/dist/ ==="
+          ls -la simulator/dist/ || echo "❌ simulator/dist غير موجود!"
+          echo ""
+          echo "=== حجم dist ==="
+          du -sh simulator/dist/ 2>/dev/null || echo "❌ لا يمكن حساب الحجم"
 
       # 5. Configure GitHub Pages
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      # 6. Prepare MARO Website
+      # 6. Prepare MARO Website (آمن ضد غياب dist)
       - name: Prepare MARO Website
         run: |
+          set -e
+          
           mkdir -p _site
 
+          echo "=== نسخ ملفات الموقع الرئيسي ==="
           rsync -a \
             --exclude='.git' \
             --exclude='.github' \
@@ -61,15 +81,53 @@ jobs:
             --exclude='simulator/dist' \
             ./ _site/
 
+          echo "=== إعداد مجلد simulator ==="
           rm -rf _site/simulator
-
           mkdir -p _site/simulator
 
-          cp -a simulator/dist/. _site/simulator/
+          if [ -d "simulator/dist" ] && [ "$(ls -A simulator/dist 2>/dev/null)" ]; then
+            echo "✅ dist موجود — نسخ إلى _site/simulator/"
+            cp -a simulator/dist/. _site/simulator/
+            ls -la _site/simulator/ | head -20
+          else
+            echo "⚠️ simulator/dist فارغ أو غير موجود — إنشاء صفحة بديلة"
+            cat > _site/simulator/index.html <<'HTMLEOF'
+          <!DOCTYPE html>
+          <html lang="ar" dir="rtl">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>المحاكي غير متاح</title>
+            <style>
+              body{margin:0;font-family:system-ui,sans-serif;background:#071629;color:#fff;
+                   display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px}
+              .card{max-width:520px}
+              h1{font-size:22px;margin:0 0 12px}
+              p{color:#b9c7d6;line-height:1.7;margin:0 0 20px}
+              a{display:inline-block;padding:10px 18px;background:#4fc3f7;color:#071629;
+                border-radius:10px;text-decoration:none;font-weight:700}
+            </style>
+          </head>
+          <body>
+            <div class="card">
+              <h1>المحاكي غير متاح حالياً</h1>
+              <p>حدث خطأ أثناء بناء المحاكي. الرجاء المحاولة لاحقاً أو تصفح الموقع الرئيسي.</p>
+              <a href="../">العودة إلى الصفحة الرئيسية</a>
+            </div>
+          </body>
+          </html>
+          HTMLEOF
+          fi
+
+          echo "=== محتوى _site النهائي ==="
+          ls -la _site/
+          echo ""
+          echo "=== حجم _site ==="
+          du -sh _site/
 
       # 7. Upload GitHub Pages Artifact
       - name: Upload GitHub Pages Artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
           name: github-pages
