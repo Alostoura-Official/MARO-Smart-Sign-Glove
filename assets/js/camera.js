@@ -10,7 +10,8 @@ const trainedList = document.getElementById('trainedList');
 const placeholder = document.getElementById('videoPlaceholder');
 const trainBtn = document.getElementById('trainBtn');
 const trainingPanel = document.getElementById('trainingPanel');
-const cameraToggleBtn = document.getElementById('cameraToggleBtn');
+const startCameraBtn = document.getElementById('startCameraBtn');
+const stopCameraBtn = document.getElementById('stopCameraBtn');   // ← جديد
 const clearAllBtn = document.getElementById('clearAllBtn');
 const gestureNameInput = document.getElementById('gestureName');
 
@@ -23,49 +24,36 @@ let isTrainingMode = false;
 let trainingSamples = [];
 let trainingName = '';
 let currentFingerAngles = [];
-let cameraStream = null;
-let isProcessing = false;
-let cameraActive = false;
+let cameraStream = null;   // ← جديد: للاحتفاظ بالبث لإيقافه لاحقاً
+let isProcessing = false;  // ← جديد: للتحكم في حلقة المعالجة
 
-/* =========================================================
-   تحميل / حفظ الإشارات
-   ========================================================= */
+
 function loadTrainedGestures() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(saved)
-      ? saved.filter(g => g && typeof g.name === 'string' && Array.isArray(g.angles) && g.angles.length === 5)
-      : [];
+    return Array.isArray(saved) ? saved.filter(g => g && typeof g.name === 'string' && Array.isArray(g.angles) && g.angles.length === 5) : [];
   } catch (_) { return []; }
 }
 trainedGestures.forEach(g => { if (!g.id) g.id = makeGestureId(); });
-
 function persistGestures() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trainedGestures)); }
   catch (_) { statusBox.innerText = '⚠️ تعذر حفظ الإشارات في ذاكرة الجهاز'; }
 }
-
-function makeGestureId() {
-  return 'g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
-}
-
+function makeGestureId() { return 'g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
 updateTrainedList();
 
-/* =========================================================
-   إعدادات التعرف (State Machine)
-   ========================================================= */
+// --- إعدادات التعرف (State Machine) ---
 let currentRecognizedGesture = null;
 let lastSpokenGesture = null;
 let stableFrames = 0;
 const REQUIRED_STABLE_FRAMES = 10;
 let lastSeenTime = 0;
 
+// --- قفل زمني للنطق (Cooldown) ---
 let lastSpokenTime = 0;
 const SPEAK_COOLDOWN_MS = 3000;
 
-/* =========================================================
-   تهيئة MediaPipe
-   ========================================================= */
+// --- تهيئة MediaPipe ---
 async function initMediaPipe() {
   statusBox.innerText = '⏳ جاري تحميل نماذج الذكاء الاصطناعي...';
   try {
@@ -81,7 +69,6 @@ async function initMediaPipe() {
       numHands: 1
     });
     statusBox.innerText = '✅ جاهز! اضغط تشغيل الكاميرا';
-    updateToggleBtn();
   } catch (e) {
     statusBox.innerText = '⚠️ تعذّر تحميل النموذج. تحقق من الاتصال بالإنترنت.';
     statusBox.classList.add('error');
@@ -89,36 +76,7 @@ async function initMediaPipe() {
 }
 initMediaPipe();
 
-/* =========================================================
-   تحديث مظهر زر التشغيل/الإيقاف
-   ========================================================= */
-function updateToggleBtn() {
-  if (!cameraToggleBtn) return;
-  if (cameraActive) {
-    cameraToggleBtn.textContent = '⏹ إيقاف الكاميرا';
-    cameraToggleBtn.classList.remove('cv-btn-primary');
-    cameraToggleBtn.classList.add('cv-btn-danger');
-  } else {
-    cameraToggleBtn.textContent = '▶ تشغيل الكاميرا';
-    cameraToggleBtn.classList.remove('cv-btn-danger');
-    cameraToggleBtn.classList.add('cv-btn-primary');
-  }
-}
-
-/* =========================================================
-   تبديل الكاميرا (تشغيل/إيقاف)
-   ========================================================= */
-async function toggleCamera() {
-  if (cameraActive) {
-    stopCamera();
-  } else {
-    await startCamera();
-  }
-}
-
-/* =========================================================
-   تشغيل الكاميرا
-   ========================================================= */
+// --- تشغيل الكاميرا ---
 async function startCamera() {
   if (!handLandmarker) {
     if (typeof showToast === 'function') showToast('النموذج لا يزال يُحمّل، انتظر قليلاً.', 'warn');
@@ -129,8 +87,9 @@ async function startCamera() {
     cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
     video.srcObject = cameraStream;
     placeholder.style.display = 'none';
-    cameraActive = true;
-    updateToggleBtn();
+
+    // ✅ إظهار زر إغلاق الكاميرا
+    if (stopCameraBtn) stopCameraBtn.style.display = 'block';
 
     video.onloadedmetadata = () => {
       canvas.width = video.videoWidth;
@@ -143,47 +102,53 @@ async function startCamera() {
   } catch (e) {
     statusBox.innerText = '⚠️ تعذّر الوصول للكاميرا. اسمح بالوصول من المتصفح.';
     statusBox.classList.add('error');
-    cameraActive = false;
-    updateToggleBtn();
   }
 }
 
-/* =========================================================
-   إيقاف الكاميرا
-   ========================================================= */
+// --- إغلاق الكاميرا (جديد) ---
 function stopCamera() {
+  // 1) إيقاف كل مسارات البث فعلياً (يطفئ مؤشر الكاميرا)
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
     cameraStream = null;
   }
-  if (video.srcObject) video.srcObject = null;
+  if (video.srcObject) {
+    video.srcObject = null;
+  }
 
+  // 2) إيقاف حلقة المعالجة
   isProcessing = false;
   lastVideoTime = -1;
   currentFingerAngles = [];
-  cameraActive = false;
 
-  if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // 3) مسح الكانفس
+  if (ctx && canvas) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // 4) إظهار العنصر البديل وإخفاء زر الإغلاق
   if (placeholder) placeholder.style.display = 'flex';
-  updateToggleBtn();
+  if (stopCameraBtn) stopCameraBtn.style.display = 'none';
+
+  // 5) إعادة تعيين حالة التعرف
   resetRecognitionState();
 
+  // 6) تحديث الحالة
   if (statusBox) {
     statusBox.innerText = '⏹️ تم إيقاف الكاميرا';
     statusBox.classList.remove('error');
   }
 
+  // 7) إشعار للمستخدم
   if (typeof showToast === 'function') {
     showToast('تم إيقاف الكاميرا', 'info', 2500);
   }
 }
 window.stopCamera = stopCamera;
 
-/* =========================================================
-   حلقة معالجة الفيديو
-   ========================================================= */
+// --- حلقة معالجة الفيديو ---
 function processFrame() {
-  if (!isProcessing) return;
+  if (!isProcessing) return;   // ← يوقف الحلقة عند إغلاق الكاميرا
 
   if (!handLandmarker || video.readyState < 2) {
     requestAnimationFrame(processFrame);
@@ -199,8 +164,8 @@ function processFrame() {
 
     if (results.landmarks && results.landmarks.length > 0) {
       const landmarks = results.landmarks[0];
-      drawingUtils.drawConnectors(landmarks, HandLandmarker.HAND_CONNECTIONS, { color: '#00e5ff', lineWidth: 3 });
-      drawingUtils.drawLandmarks(landmarks, { color: '#7c4dff', lineWidth: 1, radius: 3 });
+      drawingUtils.drawConnectors(landmarks, HandLandmarker.HAND_CONNECTIONS, {color: '#00e5ff', lineWidth: 3});
+      drawingUtils.drawLandmarks(landmarks, {color: '#7c4dff', lineWidth: 1, radius: 3});
 
       currentFingerAngles = calculateFingerAngles(landmarks);
       lastSeenTime = Date.now();
@@ -223,9 +188,7 @@ function processFrame() {
   requestAnimationFrame(processFrame);
 }
 
-/* =========================================================
-   حساب زوايا الإصابع
-   ========================================================= */
+// --- حساب زوايا الإصابع ---
 function calculateFingerAngles(landmarks) {
   const fingers = [
     [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]
@@ -235,11 +198,11 @@ function calculateFingerAngles(landmarks) {
     const p1 = landmarks[finger[1]];
     const p2 = landmarks[finger[2]];
     const p3 = landmarks[finger[3]];
-    const v1 = { x: p2.x - p1.x, y: p2.y - p1.y };
-    const v2 = { x: p3.x - p2.x, y: p3.y - p2.y };
+    const v1 = {x: p2.x - p1.x, y: p2.y - p1.y};
+    const v2 = {x: p3.x - p2.x, y: p3.y - p2.y};
     const dot = v1.x * v2.x + v1.y * v2.y;
-    const mag1 = Math.sqrt(v1.x ** 2 + v1.y ** 2);
-    const mag2 = Math.sqrt(v2.x ** 2 + v2.y ** 2);
+    const mag1 = Math.sqrt(v1.x**2 + v1.y**2);
+    const mag2 = Math.sqrt(v2.x**2 + v2.y**2);
     let angle = Math.acos(dot / (mag1 * mag2)) * (180 / Math.PI);
     angles.push(angle);
   });
@@ -256,9 +219,7 @@ function resetRecognitionState() {
   if (oledSub) oledSub.innerText = 'No gesture detected';
 }
 
-/* =========================================================
-   تبديل وضع التدريب
-   ========================================================= */
+// --- دالة تبديل وضع التدريب ---
 function toggleTraining() {
   if (isTrainingMode) {
     isTrainingMode = false;
@@ -297,9 +258,7 @@ function toggleTraining() {
   resetRecognitionState();
 }
 
-/* =========================================================
-   إنهاء التدريب وحفظ الإشارة
-   ========================================================= */
+// --- إنهاء التدريب وحفظ الإشارة ---
 function finishTraining() {
   if (trainingSamples.length < 10) {
     statusBox.innerText = '⚠️ لم يتم تسجيل عينات كافية. حاول مرة أخرى.';
@@ -347,9 +306,7 @@ function finishTraining() {
   }
 }
 
-/* =========================================================
-   التعرف التلقائي (State Machine + Cooldown)
-   ========================================================= */
+// --- التعرف التلقائي (State Machine + Cooldown) ---
 function recognizeGesture() {
   if (currentFingerAngles.length === 0) return;
 
@@ -379,6 +336,7 @@ function recognizeGesture() {
     if (stableFrames >= REQUIRED_STABLE_FRAMES) {
       const now = Date.now();
       const timeSinceLastSpoken = now - lastSpokenTime;
+
       const isNewGesture = currentRecognizedGesture !== lastSpokenGesture;
       const cooldownPassed = timeSinceLastSpoken >= SPEAK_COOLDOWN_MS;
 
@@ -406,9 +364,6 @@ function recognizeGesture() {
   }
 }
 
-/* =========================================================
-   عرض قائمة الإشارات المدربة
-   ========================================================= */
 function updateTrainedList() {
   trainedList.replaceChildren();
   if (trainedGestures.length === 0) {
@@ -440,9 +395,6 @@ function updateTrainedList() {
   });
 }
 
-/* =========================================================
-   تعديل / حذف إشارة
-   ========================================================= */
 function editGesture(id) {
   const gesture = trainedGestures.find(g => g.id === id);
   if (!gesture) return;
@@ -504,9 +456,7 @@ function clearAll() {
   }
 }
 
-/* =========================================================
-   دالة تشغيل الصوت — تدعم اختيار ذكر/أنثى
-   ========================================================= */
+// دالة تشغيل الصوت - تدعم اختيار ذكر/أنثى
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
 
@@ -520,28 +470,37 @@ function speak(text) {
     if (gender === 'female') {
       utterance.pitch = 1.4;
       utterance.rate = 1.0;
+
       const voices = speechSynthesis.getVoices();
       const femaleVoice = voices.find(v =>
         v.lang.startsWith('ar') && (
           v.name.toLowerCase().includes('female') ||
-          v.name.includes('Hoda') || v.name.includes('Salma') ||
-          v.name.includes('Zeina') || v.name.includes('Laila') || v.name.includes('Mariam')
+          v.name.includes('Hoda') ||
+          v.name.includes('Salma') ||
+          v.name.includes('Zeina') ||
+          v.name.includes('Laila') ||
+          v.name.includes('Mariam')
         )
       );
       if (femaleVoice) utterance.voice = femaleVoice;
+
     } else {
       utterance.pitch = 0.7;
       utterance.rate = 1.0;
+
       const voices = speechSynthesis.getVoices();
       const maleVoice = voices.find(v =>
         v.lang.startsWith('ar') && (
           v.name.toLowerCase().includes('male') ||
-          v.name.includes('Maged') || v.name.includes('Naayf') ||
-          v.name.includes('Tarik') || v.name.includes('Hamza')
+          v.name.includes('Maged') ||
+          v.name.includes('Naayf') ||
+          v.name.includes('Tarik') ||
+          v.name.includes('Hamza')
         )
       );
       if (maleVoice) utterance.voice = maleVoice;
     }
+
     window.speechSynthesis.speak(utterance);
   };
 
@@ -555,14 +514,13 @@ function speak(text) {
   }
 }
 
-/* =========================================================
-   ربط الأحداث
-   ========================================================= */
-if (cameraToggleBtn) cameraToggleBtn.addEventListener('click', toggleCamera);
+// ربط الأحداث
+startCameraBtn.addEventListener('click', startCamera);
+if (stopCameraBtn) stopCameraBtn.addEventListener('click', stopCamera);   // ← جديد
 trainBtn.addEventListener('click', toggleTraining);
 clearAllBtn.addEventListener('click', clearAll);
 
-// إغلاق الكاميرا عند مغادرة الصفحة
+// إغلاق الكاميرا عند مغادرة الصفحة (لتوفير الطاقة وحماية الخصوصية)
 window.addEventListener('beforeunload', () => {
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
