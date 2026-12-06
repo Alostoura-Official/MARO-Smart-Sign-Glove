@@ -10,8 +10,7 @@ const trainedList = document.getElementById('trainedList');
 const placeholder = document.getElementById('videoPlaceholder');
 const trainBtn = document.getElementById('trainBtn');
 const trainingPanel = document.getElementById('trainingPanel');
-const startCameraBtn = document.getElementById('startCameraBtn');
-const stopCameraBtn = document.getElementById('stopCameraBtn');   // ← جديد
+const cameraToggleBtn = document.getElementById('cameraToggleBtn');  // ← زر موحّد
 const clearAllBtn = document.getElementById('clearAllBtn');
 const gestureNameInput = document.getElementById('gestureName');
 
@@ -24,9 +23,9 @@ let isTrainingMode = false;
 let trainingSamples = [];
 let trainingName = '';
 let currentFingerAngles = [];
-let cameraStream = null;   // ← جديد: للاحتفاظ بالبث لإيقافه لاحقاً
-let isProcessing = false;  // ← جديد: للتحكم في حلقة المعالجة
-
+let cameraStream = null;
+let isProcessing = false;
+let cameraActive = false;   // ← حالة الكاميرا
 
 function loadTrainedGestures() {
   try {
@@ -69,12 +68,36 @@ async function initMediaPipe() {
       numHands: 1
     });
     statusBox.innerText = '✅ جاهز! اضغط تشغيل الكاميرا';
+    updateToggleBtn();
   } catch (e) {
     statusBox.innerText = '⚠️ تعذّر تحميل النموذج. تحقق من الاتصال بالإنترنت.';
     statusBox.classList.add('error');
   }
 }
 initMediaPipe();
+
+// --- تحديث مظهر زر التشغيل/الإيقاف ---
+function updateToggleBtn() {
+  if (!cameraToggleBtn) return;
+  if (cameraActive) {
+    cameraToggleBtn.textContent = '⏹ إيقاف الكاميرا';
+    cameraToggleBtn.classList.remove('cv-btn-primary');
+    cameraToggleBtn.classList.add('cv-btn-danger');
+  } else {
+    cameraToggleBtn.textContent = '▶ تشغيل الكاميرا';
+    cameraToggleBtn.classList.remove('cv-btn-danger');
+    cameraToggleBtn.classList.add('cv-btn-primary');
+  }
+}
+
+// --- تبديل الكاميرا (تشغيل/إيقاف) ---
+async function toggleCamera() {
+  if (cameraActive) {
+    stopCamera();
+  } else {
+    await startCamera();
+  }
+}
 
 // --- تشغيل الكاميرا ---
 async function startCamera() {
@@ -87,9 +110,8 @@ async function startCamera() {
     cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
     video.srcObject = cameraStream;
     placeholder.style.display = 'none';
-
-    // ✅ إظهار زر إغلاق الكاميرا
-    if (stopCameraBtn) stopCameraBtn.style.display = 'block';
+    cameraActive = true;
+    updateToggleBtn();
 
     video.onloadedmetadata = () => {
       canvas.width = video.videoWidth;
@@ -102,44 +124,34 @@ async function startCamera() {
   } catch (e) {
     statusBox.innerText = '⚠️ تعذّر الوصول للكاميرا. اسمح بالوصول من المتصفح.';
     statusBox.classList.add('error');
+    cameraActive = false;
+    updateToggleBtn();
   }
 }
 
-// --- إغلاق الكاميرا (جديد) ---
+// --- إيقاف الكاميرا ---
 function stopCamera() {
-  // 1) إيقاف كل مسارات البث فعلياً (يطفئ مؤشر الكاميرا)
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
     cameraStream = null;
   }
-  if (video.srcObject) {
-    video.srcObject = null;
-  }
+  if (video.srcObject) video.srcObject = null;
 
-  // 2) إيقاف حلقة المعالجة
   isProcessing = false;
   lastVideoTime = -1;
   currentFingerAngles = [];
+  cameraActive = false;
 
-  // 3) مسح الكانفس
-  if (ctx && canvas) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-  }
-
-  // 4) إظهار العنصر البديل وإخفاء زر الإغلاق
+  if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (placeholder) placeholder.style.display = 'flex';
-  if (stopCameraBtn) stopCameraBtn.style.display = 'none';
-
-  // 5) إعادة تعيين حالة التعرف
+  updateToggleBtn();
   resetRecognitionState();
 
-  // 6) تحديث الحالة
   if (statusBox) {
     statusBox.innerText = '⏹️ تم إيقاف الكاميرا';
     statusBox.classList.remove('error');
   }
 
-  // 7) إشعار للمستخدم
   if (typeof showToast === 'function') {
     showToast('تم إيقاف الكاميرا', 'info', 2500);
   }
@@ -148,7 +160,7 @@ window.stopCamera = stopCamera;
 
 // --- حلقة معالجة الفيديو ---
 function processFrame() {
-  if (!isProcessing) return;   // ← يوقف الحلقة عند إغلاق الكاميرا
+  if (!isProcessing) return;
 
   if (!handLandmarker || video.readyState < 2) {
     requestAnimationFrame(processFrame);
@@ -306,7 +318,7 @@ function finishTraining() {
   }
 }
 
-// --- التعرف التلقائي (State Machine + Cooldown) ---
+// --- التعرف التلقائي ---
 function recognizeGesture() {
   if (currentFingerAngles.length === 0) return;
 
@@ -336,7 +348,6 @@ function recognizeGesture() {
     if (stableFrames >= REQUIRED_STABLE_FRAMES) {
       const now = Date.now();
       const timeSinceLastSpoken = now - lastSpokenTime;
-
       const isNewGesture = currentRecognizedGesture !== lastSpokenGesture;
       const cooldownPassed = timeSinceLastSpoken >= SPEAK_COOLDOWN_MS;
 
@@ -456,7 +467,7 @@ function clearAll() {
   }
 }
 
-// دالة تشغيل الصوت - تدعم اختيار ذكر/أنثى
+// دالة تشغيل الصوت
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
 
@@ -470,37 +481,28 @@ function speak(text) {
     if (gender === 'female') {
       utterance.pitch = 1.4;
       utterance.rate = 1.0;
-
       const voices = speechSynthesis.getVoices();
       const femaleVoice = voices.find(v =>
         v.lang.startsWith('ar') && (
           v.name.toLowerCase().includes('female') ||
-          v.name.includes('Hoda') ||
-          v.name.includes('Salma') ||
-          v.name.includes('Zeina') ||
-          v.name.includes('Laila') ||
-          v.name.includes('Mariam')
+          v.name.includes('Hoda') || v.name.includes('Salma') ||
+          v.name.includes('Zeina') || v.name.includes('Laila') || v.name.includes('Mariam')
         )
       );
       if (femaleVoice) utterance.voice = femaleVoice;
-
     } else {
       utterance.pitch = 0.7;
       utterance.rate = 1.0;
-
       const voices = speechSynthesis.getVoices();
       const maleVoice = voices.find(v =>
         v.lang.startsWith('ar') && (
           v.name.toLowerCase().includes('male') ||
-          v.name.includes('Maged') ||
-          v.name.includes('Naayf') ||
-          v.name.includes('Tarik') ||
-          v.name.includes('Hamza')
+          v.name.includes('Maged') || v.name.includes('Naayf') ||
+          v.name.includes('Tarik') || v.name.includes('Hamza')
         )
       );
       if (maleVoice) utterance.voice = maleVoice;
     }
-
     window.speechSynthesis.speak(utterance);
   };
 
@@ -515,12 +517,11 @@ function speak(text) {
 }
 
 // ربط الأحداث
-startCameraBtn.addEventListener('click', startCamera);
-if (stopCameraBtn) stopCameraBtn.addEventListener('click', stopCamera);   // ← جديد
+if (cameraToggleBtn) cameraToggleBtn.addEventListener('click', toggleCamera);
 trainBtn.addEventListener('click', toggleTraining);
 clearAllBtn.addEventListener('click', clearAll);
 
-// إغلاق الكاميرا عند مغادرة الصفحة (لتوفير الطاقة وحماية الخصوصية)
+// إغلاق الكاميرا عند مغادرة الصفحة
 window.addEventListener('beforeunload', () => {
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
