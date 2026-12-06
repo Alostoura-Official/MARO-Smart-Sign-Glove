@@ -3,7 +3,7 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.4.4
+   Version: V1.4.5
    - FIXED: Refresh offline via ignoreSearch (like Hadeed Ezz)
    - Root "/" ALWAYS available offline
    - Simulator failure NEVER affects the root site
@@ -13,7 +13,7 @@
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.4.4";
+const CACHE_VERSION = "MARO-V1.4.5";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
