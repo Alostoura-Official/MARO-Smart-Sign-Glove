@@ -182,8 +182,7 @@ Supported Sign Recognition
 │   └── 📂 js
 │       ├── ⚙️ app.js
 │       ├── ⚙️ camera.js
-│       ├── ⚙️ pwa.js
-│       └── ⚙️ quiz.js
+│       └── ⚙️ pwa.js
 ├── 📂 diagrams
 │   ├── 🖼️ مخطط_التوصيل.svg
 │   └── 🖼️ مخطط_آلية_العمل.svg
