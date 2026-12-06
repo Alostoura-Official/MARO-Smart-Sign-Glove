@@ -1,13 +1,15 @@
+ما رأيك يتم إزالة صفحة أوف لاين نهائي 
 "use strict";
 
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
    Version: V1.5.0
-   - REMOVED: offline.html (not needed anymore)
-   - Root "/" ALWAYS available offline
+   - Root "/" ALWAYS available offline (fixes refresh offline)
+   - Root site works fully offline
    - Simulator failure NEVER affects the root site
-   - FULLY AUTOMATIC updates
+   - Isolated non-blocking simulator retry
+   - FULLY AUTOMATIC updates (no user action)
    - Complete removal of old caches
    ========================================================= */
 
@@ -20,11 +22,12 @@ const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
 const MAX_RUNTIME_ITEMS = 250;
 
 /* =========================================================
-   REQUIRED FILES (ROOT ONLY) — بدون offline.html
+   REQUIRED FILES (ROOT ONLY)
+   "./" مضاف لضمان عمل Refresh offline
    ========================================================= */
 
 const REQUIRED_FILES = [
-  "./",
+  "./",                     // ← الجذر إلزامي
   "./index.html",
   "./manifest.webmanifest",
 
@@ -218,7 +221,7 @@ async function trimRuntimeCache() {
 }
 
 /* =========================================================
-   FIND CACHED HTML (بدون offline.html)
+   FIND CACHED HTML (with ignoreSearch — like Hadeed Ezz)
    ========================================================= */
 
 async function findCachedHtml(request) {
@@ -243,11 +246,16 @@ async function findCachedHtml(request) {
   const rootNoSlashCached = await caches.match(rootNoSlash, IGNORE);
   if (rootNoSlashCached) return rootNoSlashCached;
 
+  // 5) offline.html
+  const offlineURL = new URL("offline.html", self.location.href);
+  const offlineCached = await caches.match(offlineURL.href, IGNORE);
+  if (offlineCached) return offlineCached;
+
   return null;
 }
 
 /* =========================================================
-   SIMULATOR OFFLINE FALLBACK PAGE (مدمجة)
+   SIMULATOR OFFLINE FALLBACK PAGE
    ========================================================= */
 
 function simulatorOfflineResponse() {
