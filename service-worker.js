@@ -5,7 +5,7 @@
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.7.5";
+const CACHE_VERSION = "MARO-V1.7.6";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -56,7 +56,7 @@ const APP_SHELL = [
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-512.ico",
   "./assets/icons/icon-maskable-512.png",
-
+   
   "./assets/images/glove-prototype.png",
   "./assets/images/glove-wiring.jpg",
   "./assets/images/sensor-layout.png",
