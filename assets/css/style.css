@@ -2368,3 +2368,65 @@ footer {
     padding: 16px;
   }
 }
+/* =========================================================
+   إصلاح قسم الموارد (Resources) للهواتف
+   ========================================================= */
+.resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.resource-card {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    align-items: center;
+    column-gap: 12px;
+    padding: 16px;
+    background: #102943;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden; /* يمنع خروج النص */
+}
+
+.resource-card b, 
+.resource-card small {
+    /* يمنع النص الطويل من كسر حدود البطاقة */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+
+/* التعديلات الخاصة بشاشات الهواتف */
+@media (max-width: 700px) {
+    .resource-grid {
+        grid-template-columns: 1fr !important; /* جعلها عموداً واحداً */
+        gap: 10px;
+    }
+
+    .resource-card {
+        padding: 12px;
+        grid-template-columns: 36px 1fr; /* تصغير أيقونة البطاقة */
+        column-gap: 10px;
+    }
+
+    .resource-card > span {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
+    }
+
+    .resource-card b {
+        font-size: 13px;
+    }
+
+    .resource-card small {
+        font-size: 10px;
+    }
+}
