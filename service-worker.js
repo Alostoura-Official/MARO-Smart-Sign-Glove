@@ -4,7 +4,7 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.5.1
+   Version: V1.5.2
    - Root "/" ALWAYS available offline (fixes refresh offline)
    - Root site works fully offline
    - Simulator failure NEVER affects the root site
@@ -14,7 +14,7 @@
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.5.1";
+const CACHE_VERSION = "MARO-V1.5.2";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -29,6 +29,7 @@ const MAX_RUNTIME_ITEMS = 250;
 const REQUIRED_FILES = [
   "./",                     // ← الجذر إلزامي
   "./index.html",
+  "./offline.html",
   "./manifest.webmanifest",
 
   "./assets/css/style.css",
