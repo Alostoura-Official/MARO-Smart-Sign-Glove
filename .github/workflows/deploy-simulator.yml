@@ -27,15 +27,15 @@ jobs:
     steps:
       # 1. Checkout Repository
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       # 2. Setup Node.js
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: '22.12.0'
-          cache: npm
-          cache-dependency-path: simulator/package-lock.json
+          cache: 'npm'
+          cache-dependency-path: 'simulator/package-lock.json'
 
       # 3. Install Simulator Dependencies
       - name: Install Simulator Dependencies
@@ -62,10 +62,18 @@ jobs:
             ./ _site/
 
           rm -rf _site/simulator
-
           mkdir -p _site/simulator
 
+          # نسخ مخرجات البناء (dist)
           cp -a simulator/dist/. _site/simulator/
+
+          # ✅ نسخ الأصول الثابتة إن لم تكن داخل dist
+          if [ -d "simulator/public" ]; then
+            cp -a simulator/public/. _site/simulator/public/ 2>/dev/null || true
+          fi
+          if [ -d "simulator/assets" ]; then
+            cp -a simulator/assets/. _site/simulator/assets/ 2>/dev/null || true
+          fi
 
       # 7. Upload GitHub Pages Artifact
       - name: Upload GitHub Pages Artifact
