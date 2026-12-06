@@ -203,14 +203,18 @@
 
   <div class="camera-grid">
     <div class="video-container" id="videoContainer">
+  <div class="video-container" id="videoContainer">
   <video id="webcam" autoplay playsinline></video>
   <canvas id="overlay"></canvas>
+
   <div class="video-placeholder" id="videoPlaceholder">
     <h3>📷 الكاميرا غير نشطة</h3>
     <p>اضغط على زر "تشغيل الكاميرا" للبدء</p>
-    <button class="cv-btn cv-btn-primary" id="cameraToggleBtn" type="button" style="margin-top: 15px;">▶ تشغيل الكاميرا</button>
   </div>
-  </div>	
+
+  <!-- زر التشغيل/الإيقاف — خارج videoPlaceholder ليبقى ظاهراً دائماً -->
+  <button class="cv-btn cv-btn-primary" id="cameraToggleBtn" type="button" style="position:absolute;top:10px;left:10px;z-index:10;font-size:12px;padding:8px 14px;">▶ تشغيل الكاميرا</button>
+</div>
 
     <div class="cv-panels">
       <!-- البانل الأول: مخرجات النظام -->
