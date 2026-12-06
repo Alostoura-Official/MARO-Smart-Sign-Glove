@@ -7,7 +7,7 @@
     position: fixed;
     z-index: 1001;
     left: 14px;
-    top: 90px;
+    top: 30px;   /* ← أعلى الصفحة */
     width: 12px;
     height: 12px;
     min-width: 12px;
@@ -22,7 +22,6 @@
     box-shadow: none;
     backdrop-filter: none;
 }
-
 .pwa-dot {
     display: block;
     width: 10px;
