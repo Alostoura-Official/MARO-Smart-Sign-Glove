@@ -3,9 +3,9 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.4.6
-   - FIXED: Refresh offline via ignoreSearch (like Hadeed Ezz)
-   - Root "/" ALWAYS available offline
+   Version: V1.4.7
+   - Root "/" ALWAYS available offline (fixes refresh offline)
+   - Root site works fully offline
    - Simulator failure NEVER affects the root site
    - Isolated non-blocking simulator retry
    - FULLY AUTOMATIC updates (no user action)
@@ -13,7 +13,7 @@
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.4.6";
+const CACHE_VERSION = "MARO-V1.4.7";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -22,7 +22,7 @@ const MAX_RUNTIME_ITEMS = 250;
 
 /* =========================================================
    REQUIRED FILES (ROOT ONLY)
-   "./" مضمّن لضمان عمل Refresh offline
+   "./" مضاف لضمان عمل Refresh offline
    ========================================================= */
 
 const REQUIRED_FILES = [
@@ -173,7 +173,6 @@ function isSameOrigin(url) {
 function isHtmlRequest(request) {
   return (
     request.mode === "navigate" ||
-    request.destination === "document" ||
     request.headers.get("accept")?.includes("text/html")
   );
 }
@@ -221,34 +220,32 @@ async function trimRuntimeCache() {
 }
 
 /* =========================================================
-   FIND CACHED HTML (with ignoreSearch — like Hadeed Ezz)
+   ROOT / HTML FALLBACK SEARCH (متعدد المستويات)
    ========================================================= */
 
 async function findCachedHtml(request) {
-  const IGNORE = { ignoreSearch: true };
-
   // 1) الطلب نفسه
-  const direct = await caches.match(request, IGNORE);
+  const direct = await caches.match(request);
   if (direct) return direct;
 
   // 2) index.html
   const indexURL = new URL("index.html", self.location.href);
-  const indexCached = await caches.match(indexURL.href, IGNORE);
+  const indexCached = await caches.match(indexURL.href);
   if (indexCached) return indexCached;
 
   // 3) الجذر "./"
   const rootURL = new URL("./", self.location.href);
-  const rootCached = await caches.match(rootURL.href, IGNORE);
+  const rootCached = await caches.match(rootURL.href);
   if (rootCached) return rootCached;
 
   // 4) الجذر بدون شرطة
   const rootNoSlash = new URL(".", self.location.href).href;
-  const rootNoSlashCached = await caches.match(rootNoSlash, IGNORE);
+  const rootNoSlashCached = await caches.match(rootNoSlash);
   if (rootNoSlashCached) return rootNoSlashCached;
 
   // 5) offline.html
   const offlineURL = new URL("offline.html", self.location.href);
-  const offlineCached = await caches.match(offlineURL.href, IGNORE);
+  const offlineCached = await caches.match(offlineURL.href);
   if (offlineCached) return offlineCached;
 
   return null;
@@ -528,7 +525,7 @@ self.addEventListener("activate", event => {
 });
 
 /* =========================================================
-   NETWORK FIRST (HTML) — FIXED with ignoreSearch
+   NETWORK FIRST (HTML) — مع fallback متعدد المستويات
    ========================================================= */
 
 async function networkFirst(request) {
@@ -544,17 +541,10 @@ async function networkFirst(request) {
 
     return response;
   } catch (error) {
-    // 1) بحث بـ ignoreSearch عن الطلب نفسه
-    const directCached = await caches.match(request, {
-      ignoreSearch: true
-    });
-    if (directCached) return directCached;
-
-    // 2) بحث متعدد المستويات
+    // بحث متعدد المستويات في الكاش
     const cachedHtml = await findCachedHtml(request);
     if (cachedHtml) return cachedHtml;
 
-    // 3) المحاكي
     if (isSimulatorRequest(url)) {
       return simulatorOfflineResponse();
     }
@@ -587,7 +577,7 @@ function staleWhileRevalidate(request, event) {
   );
 
   return (async () => {
-    const cached = await caches.match(request, { ignoreSearch: true });
+    const cached = await caches.match(request);
     if (cached) return cached;
 
     const response = await updatePromise;
@@ -607,7 +597,7 @@ function staleWhileRevalidate(request, event) {
    ========================================================= */
 
 async function cacheFirst(request) {
-  const cached = await caches.match(request, { ignoreSearch: true });
+  const cached = await caches.match(request);
   if (cached) return cached;
 
   const cache = await caches.open(RUNTIME_CACHE);
@@ -646,7 +636,7 @@ async function networkFirstResource(request) {
 
     return response;
   } catch (error) {
-    const cached = await caches.match(request, { ignoreSearch: true });
+    const cached = await caches.match(request);
 
     if (cached) return cached;
 
@@ -728,9 +718,7 @@ async function handleRangeRequest(request) {
   const fullRequest = new Request(request.url, { method: "GET" });
 
   try {
-    let fullResponse = await caches.match(fullRequest, {
-      ignoreSearch: true
-    });
+    let fullResponse = await caches.match(fullRequest);
 
     if (!fullResponse) {
       const headers = new Headers(request.headers);
