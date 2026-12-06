@@ -284,26 +284,29 @@
     <span>© جميع الحقوق محفوظة</span></footer>
 
 <!-- ============ بانر تثبيت التطبيق ============ -->
-	
-<div id="installBanner" class="install-banner" style="display:none">
+<div id="installBanner" class="install-banner" style="display:none" role="dialog" aria-label="تثبيت التطبيق">
   <div class="install-content">
-    <img src="assets/icons/icon-192.png" alt="التطبيق" class="install-icon">
+    <img src="assets/icons/icon-192.png" alt="التطبيق" class="install-icon" width="50" height="50">
     <div class="install-text">
       <strong>ثبّت التطبيق على جهازك</strong>
       <span>تجربة أسرع • بدون متصفح • يعمل أوفلاين</span>
     </div>
   </div>
   <div class="install-actions">
-    <button id="installBtn" class="install-btn-yes">تثبيت</button>
-    <button id="installClose" class="install-btn-no">✕</button>
+    <button id="installBtn" class="install-btn-yes" type="button">تثبيت</button>
+    <button id="installClose" class="install-btn-no" type="button" aria-label="إغلاق">✕</button>
   </div>
 </div>
+
+<!-- ============ خلفية معتمة لمودال iOS ============ -->
+<div id="installOverlay" class="install-overlay" style="display:none" aria-hidden="true" onclick="closeIosModal()"></div>
+
 <!-- ============ مودال تعليمات iOS ============ -->
-<div id="iosModal" class="ios-modal" style="display:none">
+<div id="iosModal" class="ios-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="iosModalTitle">
   <div class="ios-modal-content">
-    <button class="ios-modal-close" onclick="closeIosModal()">✕</button>
+    <button class="ios-modal-close" type="button" onclick="closeIosModal()" aria-label="إغلاق">✕</button>
     <div class="ios-modal-icon">📲</div>
-    <h2>ثبّت التطبيق على iPhone</h2>
+    <h2 id="iosModalTitle">ثبّت التطبيق على iPhone</h2>
     <p class="ios-subtitle">اتبع الخطوات البسيطة دي</p>
 
     <div class="ios-step">
