@@ -892,6 +892,18 @@ h1 em,h2 em {
     transition: .3s
 }
 
+#quizBoardHint {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(244,185,66,.12);
+  border: 1px solid rgba(244,185,66,.35);
+  font-size: 11px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
 .question-title {
     font-size: 18px;
     margin: 28px 0 17px
