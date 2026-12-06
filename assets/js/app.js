@@ -218,6 +218,15 @@ function showResult() {
   });
   if (nextBtn) nextBtn.disabled = true;
   if (prevBtn) prevBtn.disabled = true;
+
+  // ✅ إشعار النتيجة
+  if (percent >= 80) {
+    showToast('🎉 ممتاز! اجتزت الاختبار بنجاح', 'success', 4000);
+  } else if (percent >= 60) {
+    showToast('👍 جيد جدا، يمكنك تحسين نتيجتك', 'info', 4000);
+  } else {
+    showToast('📚 راجع شرح المشروع وحاول مرة أخرى', 'warn', 4000);
+  }
 }
 
 if (quizContent) renderQuestion();
