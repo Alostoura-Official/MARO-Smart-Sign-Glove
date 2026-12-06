@@ -285,3 +285,19 @@ renderQuestion();
     }
   }, 30000);
 })();
+/* ================================================================
+   🔔 نظام الإشعارات Toast
+   ================================================================ */
+function showToast(message, type = 'warn', duration = 3500) {
+  const container = document.getElementById('toastContainer');
+  if (!container) { console.warn('⚠️ toastContainer غير موجود:', message); return; }
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { warn: '⚠️', error: '❌', success: '✅', info: 'ℹ️' };
+  toast.innerHTML = `<span class="toast-icon">${icons[type] || 'ℹ️'}</span><span>${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('hide');
+    setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
