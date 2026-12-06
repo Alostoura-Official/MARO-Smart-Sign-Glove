@@ -2,14 +2,6 @@
 
 /* =========================================================
    MARO SMART SIGN GLOVE
-   Advanced Offline Service Worker
-   Version: V1.7.1
-   - Root "/" ALWAYS available offline (fixes refresh offline)
-   - Root site works fully offline
-   - Simulator failure NEVER affects the root site
-   - Isolated non-blocking simulator retry
-   - FULLY AUTOMATIC updates (no user action)
-   - Complete removal of old caches
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
