@@ -2371,39 +2371,3 @@ footer {
     padding: 16px;
   }
 }
-/* إجبار كل العناصر على عدم تجاوز العرض */
-*, *::before, *::after {
-    box-sizing: border-box;
-}
-
-img, video, canvas, iframe, svg {
-    max-width: 100% !important;
-    height: auto !important;
-}
-
-/* خصوصاً على الهواتف */
-@media (max-width: 700px) {
-    /* تأكد أن الحاويات الرئيسية لا تتجاوز 100% */
-    .section, 
-    .hero, 
-    .site-header, 
-    .notice-wrap, 
-    .demo-panel, 
-    .camera-grid, 
-    .quiz-layout, 
-    .arduino-grid, 
-    .resource-grid {
-        width: 100% !important;
-        max-width: 100% !important;
-        padding-left: 15px !important;
-        padding-right: 15px !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-    }
-
-    /* منع الهيدر من التمدد */
-    .site-header {
-        overflow: hidden;
-    }
-}
-
