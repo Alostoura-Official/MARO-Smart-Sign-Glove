@@ -68,8 +68,8 @@ let serialLines = 0;
 const BOARD_CONFIG = {
   uno: {
     name: 'Arduino UNO Rev3',
-    baudRate: 115200,   // غيّرها إلى 9600 إذا كان الكود المرفوع يستخدم Serial.begin(9600)
-    hint: 'سرعة الاتصال: 115200 (Arduino UNO Rev3).'
+    baudRate: 9600,
+    hint: 'سرعة الاتصال: 9600 (Arduino UNO Rev3).'
   },
   esp32: {
     name: 'ESP32-WROOM-32',
