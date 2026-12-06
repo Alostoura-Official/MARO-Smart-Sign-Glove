@@ -6,7 +6,7 @@
 document.getElementById('year').textContent = new Date().getFullYear();
 
 /* =========================================================
-   🔔 نظام الإشعارات Toast (يُعرَّف أولاً ليكون متاحاً للجميع)
+   🔔 نظام الإشعارات Toast (مع حماية من التكرار)
    ========================================================= */
 function showToast(message, type = 'warn', duration = 3500) {
   const container = document.getElementById('toastContainer');
@@ -14,6 +14,12 @@ function showToast(message, type = 'warn', duration = 3500) {
     console.warn('[Toast]', message);
     return;
   }
+
+  // 🛡️ منع تكرار نفس الإشعار إذا كان معروضاً بالفعل
+  const existingToasts = Array.from(container.children);
+  const isDuplicate = existingToasts.some(t => t.textContent.includes(message));
+  if (isDuplicate) return; 
+
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
   const icons = { warn: '⚠️', error: '❌', success: '✅', info: 'ℹ️' };
@@ -24,7 +30,7 @@ function showToast(message, type = 'warn', duration = 3500) {
     setTimeout(() => toast.remove(), 300);
   }, duration);
 }
-window.showToast = showToast; // متاح لبقية السكربتات (camera.js مثلاً)
+window.showToast = showToast; // متاح لبقية السكربتات
 
 /* =========================================================
    القائمة الجانبية
@@ -465,7 +471,7 @@ if (quizContent) {
     hideBanner();
     if (headerBtn) headerBtn.style.display = 'none';
     deferredPrompt = null;
-    showToast('🎉 تم تثبيت التطبيق بنجاح!', 'success', 4000);
+    // ⚠️ تم حذف showToast من هنا لأن زر التثبيت يُظهره بالفعل
   });
 
   let scrollTriggered = false;
