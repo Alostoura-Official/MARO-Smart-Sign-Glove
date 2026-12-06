@@ -230,7 +230,6 @@ Supported Sign Recognition
 ├── 🌐 index.html
 ├── 📄 LICENSE
 ├── 📄 manifest.webmanifest
-├── 🌐 offline.html
 ├── 📖 README.md
 └── ⚙️ service-worker.js
 ```
