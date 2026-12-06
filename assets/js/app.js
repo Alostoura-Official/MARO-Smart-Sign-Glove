@@ -242,11 +242,14 @@ if (quizContent) renderQuestion();
   const closeBtn = document.getElementById('installClose');
   const headerBtn = document.getElementById('installHeaderBtn');
   const iosModal = document.getElementById('iosModal');
+  const overlay = document.getElementById('installOverlay');
 
   if (isStandalone || installedFlag) {
     console.log('✅ التطبيق مثبت — لن يظهر بانر التثبيت');
     if (banner) banner.style.display = 'none';
     if (headerBtn) headerBtn.style.display = 'none';
+    if (overlay) overlay.style.display = 'none';
+    if (iosModal) iosModal.style.display = 'none';
     return;
   }
 
@@ -286,6 +289,7 @@ if (quizContent) renderQuestion();
 
   function closeIosModal() {
     if (iosModal) iosModal.style.display = 'none';
+    if (overlay) overlay.style.display = 'none';
     document.body.style.overflow = '';
   }
   window.closeIosModal = closeIosModal;
@@ -298,6 +302,7 @@ if (quizContent) renderQuestion();
     }
     if (isIOS) {
       if (iosModal) iosModal.style.display = 'block';
+      if (overlay) overlay.style.display = 'block';
       document.body.style.overflow = 'hidden';
     } else if (deferredPrompt) {
       showBanner();
