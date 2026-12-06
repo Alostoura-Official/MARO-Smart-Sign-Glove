@@ -38,6 +38,7 @@
     <a href="#idea">الفكرة</a>
     <a href="#hardware">المكونات</a>
     <a href="#workflow">آلية العمل</a>
+    <a href="#arduino-lib">مكتبة Arduino</a>
     <a href="#demo">التجربة</a>
     <a href="#cv">محاكاة الكاميرا</a>
     <a href="#quiz">اختبر نفسك</a>
@@ -195,6 +196,65 @@
   </div>
 </section>
 
+<!-- =================== قسم مكتبة Arduino =================== -->
+<section class="section arduino-lib-section" id="arduino-lib">
+  <div class="section-heading">
+    <div>
+      <span class="section-kicker">03.5 / مكتبة Arduino</span>
+      <h2>كود المشروع والاختبارات</h2>
+    </div>
+    <p>مجلد <code>firmware/Arduino/</code> يحتوي على الكود الرئيسي، الاختبارات، ومكتبة MARO العربية.</p>
+  </div>
+
+  <div class="arduino-grid">
+    <article class="arduino-card">
+      <div class="arduino-icon">⌘</div>
+      <h3>Maro_Ar.ino</h3>
+      <p>الكود الرئيسي للنسخة العربية. يعرض النصوص بالعربية على شاشة LCD 16x2.</p>
+      <a class="arduino-link" href="firmware/Arduino/Maro_Ar/Maro_Ar.ino" target="_blank" rel="noopener">فتح الملف ←</a>
+    </article>
+
+    <article class="arduino-card">
+      <div class="arduino-icon">⌘</div>
+      <h3>Maro_En.ino</h3>
+      <p>الكود الرئيسي للنسخة الإنجليزية. نفس المنطق لكن النصوص إنجليزية.</p>
+      <a class="arduino-link" href="firmware/Arduino/Maro_En/Maro_En.ino" target="_blank" rel="noopener">فتح الملف ←</a>
+    </article>
+
+    <article class="arduino-card">
+      <div class="arduino-icon">⚙️</div>
+      <h3>Auto_Calibration.ino</h3>
+      <p>كود المعايرة التلقائية لكل حساس على حدة (وضع مفتوح / ثني جزئي / ثني كامل).</p>
+      <a class="arduino-link" href="firmware/Arduino/Auto_Calibration/Auto_Calibration.ino" target="_blank" rel="noopener">فتح الملف ←</a>
+    </article>
+
+    <article class="arduino-card">
+      <div class="arduino-icon">📊</div>
+      <h3>Flex_Sensors_Reading_Test.ino</h3>
+      <p>اختبار فردي لكل حساس انحناء. يطبع القراءات على Serial Monitor.</p>
+      <a class="arduino-link" href="firmware/Arduino/Flex_Sensors_Reading_Test/Flex_Sensors_Reading_Test.ino" target="_blank" rel="noopener">فتح الملف ←</a>
+    </article>
+
+    <article class="arduino-card">
+      <div class="arduino-icon">🔧</div>
+      <h3>Hardware_Test.ino</h3>
+      <p>اختبار تكاملي لكل المكونات (حساسات + شاشة + توصيلات) قبل التجميع النهائي.</p>
+      <a class="arduino-link" href="firmware/Arduino/Hardware_Test/Hardware_Test.ino" target="_blank" rel="noopener">فتح الملف ←</a>
+    </article>
+
+    <article class="arduino-card featured">
+      <div class="arduino-icon">📚</div>
+      <h3>MaroArabic.h</h3>
+      <p>مكتبة MARO المخصصة لدعم اللغة العربية على شاشة LCD 16x2 (RTL + اتصال الحروف).</p>
+      <a class="arduino-link" href="firmware/Arduino/libraries/MaroArabic/MaroArabic.h" target="_blank" rel="noopener">فتح الملف ←</a>
+    </article>
+  </div>
+
+  <div class="arduino-note">
+    <b>💡 كيف تستخدم المكتبة؟</b> انسخ مجلد <code>MaroArabic</code> إلى <code>Documents/Arduino/libraries/</code> ثم أعد تشغيل Arduino IDE. ستجد المكتبة في <b>Sketch → Include Library → MaroArabic</b>.
+  </div>
+</section>
+
 <section class="section demo-section" id="demo">
   <div class="section-heading">
     <div><span class="section-kicker">04 / اختبار الاتصال الفعلي</span><h2>اتصل بالقفاز من المتصفح</h2></div>
@@ -252,9 +312,11 @@
       <canvas id="overlay"></canvas>
 
       <div class="video-placeholder" id="videoPlaceholder">
-	  <!-- زر تشغيل الكاميرا (يظهر عند إغلاق الكاميرا) -->
-     <button class="cv-btn cv-btn-primary" id="startCameraBtn" type="button" style="margin-top: 15px;">تشغيل الكاميرا</button>
+        <h3>📷 الكاميرا غير نشطة</h3>
+        <p>اضغط على زر "تشغيل الكاميرا" للبدء</p>
+        <button class="cv-btn cv-btn-primary" id="startCameraBtn" type="button" style="margin-top: 15px;">تشغيل الكاميرا</button>
       </div>
+
       <!-- زر إغلاق الكاميرا (يظهر فقط عند التشغيل) -->
       <button class="cv-btn cv-btn-danger" id="stopCameraBtn" type="button" style="position:absolute;top:10px;left:10px;z-index:10;display:none;font-size:12px;padding:8px 14px;">✕ إغلاق الكاميرا</button>
     </div>
@@ -368,7 +430,12 @@
     <p>يمكنك مراجعة الكود والوثائق الهندسية وتحميلها من مستودع GitHub.</p>
   </div>
   <div class="resource-grid">
-    <a class="resource-card" href="firmware/MARO_Smart_Sign_Glove_ESP32.ino"><span>⌘</span><b>الكود البرمجي</b><small>Arduino C++</small></a>
+    <a class="resource-card" href="firmware/Arduino/Maro_Ar/Maro_Ar.ino"><span>⌘</span><b>الكود الرئيسي (عربي)</b><small>Maro_Ar.ino</small></a>
+    <a class="resource-card" href="firmware/Arduino/Maro_En/Maro_En.ino"><span>⌘</span><b>الكود الرئيسي (إنجليزي)</b><small>Maro_En.ino</small></a>
+    <a class="resource-card" href="firmware/Arduino/libraries/MaroArabic/MaroArabic.h"><span>📚</span><b>مكتبة MARO العربية</b><small>MaroArabic.h</small></a>
+    <a class="resource-card" href="firmware/Arduino/Auto_Calibration/Auto_Calibration.ino"><span>⚙️</span><b>معايرة تلقائية</b><small>Auto_Calibration.ino</small></a>
+    <a class="resource-card" href="firmware/Arduino/Flex_Sensors_Reading_Test/Flex_Sensors_Reading_Test.ino"><span>📊</span><b>اختبار الحساسات</b><small>Flex_Sensors_Reading_Test.ino</small></a>
+    <a class="resource-card" href="firmware/Arduino/Hardware_Test/Hardware_Test.ino"><span>🔧</span><b>اختبار العتاد</b><small>Hardware_Test.ino</small></a>
     <a class="resource-card" href="hardware/قائمة_المكونات.md"><span>▦</span><b>قائمة المكونات</b><small>Hardware BOM</small></a>
     <a class="resource-card" href="hardware/جدول_التوصيلات.md"><span>⌁</span><b>جدول التوصيلات</b><small>Pin Mapping</small></a>
     <a class="resource-card" href="docs/00_المعاينة_البصرية.html"><span>💻</span><b>المعاينة البصرية</b><small>Visual Inspection</small></a>
@@ -376,7 +443,7 @@
     <a class="resource-card" href="docs/01_دليل_التنفيذ.md"><span>☷</span><b>دليل التنفيذ</b><small>Step by step</small></a>
     <a class="resource-card" href="docs/03_الذكاء_الاصطناعي_وخطة_التطوير.md"><span>✧</span><b>خطة الذكاء الاصطناعي</b><small>AI Roadmap</small></a>
     <a class="resource-card" href="diagrams/مخطط_التوصيل.svg"><span>▧</span><b>مخطط التوصيل</b><small>SVG Diagram</small></a>
-    <a class="resource-card" href="https://github.com/Alostoura-Official/MARO-Smart-Sign-Glove/tree/main/firmware/Arduino" target="_blank" rel="noopener"><span>🌐</span><b>مكتبة LCD I2C</b><small>LiquidCrystal_I2C</small></a>
+    <a class="resource-card" href="https://github.com/Alostoura-Official/MARO-Smart-Sign-Glove/tree/main/firmware/Arduino" target="_blank" rel="noopener"><span>🌐</span><b>مكتبة LCD MARO</b><small>MARO</small></a>
   </div>
 </section>
 
