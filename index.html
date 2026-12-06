@@ -27,7 +27,7 @@
 <header class="site-header">
   <div class="pwa-status" id="pwaStatus" role="status" aria-label="حالة الاتصال" title="حالة الاتصال"><span class="pwa-dot" id="pwaStatusDot"></span><span class="sr-only" id="pwaStatusText">جاري فحص حالة الاتصال</span></div>
   <a class="brand" href="#home" aria-label="MARO Smart Sign Glove - الصفحة الرئيسية" >
-    <img class="brand-logo"src="assets/images/student-leader.png"alt="MARO - قائد المشروع"width="42"height="42">
+    <img class="brand-logo" src="assets/images/student-leader.png" alt="MARO - قائد المشروع" width="42" height="42">
     <span><b>MARO</b><small>SMART SIGN GLOVE</small>
     </span>
   </a>
@@ -61,7 +61,7 @@
     </div>
     <div class="hero-stats">
       <div><b>5</b><span>حساسات انحناء</span></div>
-      <div><b>1</b><span>وحدة ESP32</span></div>
+      <div><b>1</b><span>Arduino UNO Rev3</span></div>
       <div><b>2</b><span>مخرجات نص وصوت</span></div>
     </div>
   </div>
@@ -69,13 +69,13 @@
     <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
     <img src="assets/images/student-leader.png" alt="الطالب صاحب مشروع القفاز الذكي" class="student-photo">
     <div class="student-tag"><span class="live-dot"></span><div><b>قائد تنفيذ المشروع MARO</b><small>مدارس حديد عز للتكنولوجيا التطبيقية</small></div></div>
-    <div class="floating-chip chip-top">ESP32 · Embedded</div>
+    <div class="floating-chip chip-top">Arduino UNO R3 · Embedded</div>
     <div class="floating-chip chip-bottom">Flex Sensors + MPU6050</div>
   </div>
 </section>
 
 <section class="notice-wrap">
-  <div class="notice"><span class="notice-icon">ⓘ</span><p><b>الدقة العلمية:</b> النسخة الحالية نموذج أولي قابل للتدريب على إشارات ثابتة محددة. ليست مترجما كاملا أو معتمدا للغة الإشارة المصرية، ولا تتضمن حاليا نموذجا للذكاء الاصطناعي مدربا.</p></div>
+  <div class="notice"><span class="notice-icon">ⓘ</span><p><b>الدقة العلمية:</b> النسخة الحالية نموذج أولي يعتمد على Arduino UNO Rev3 وحساسات Flex وشاشة LCD 16x2. ليست مترجما كاملا أو معتمدا للغة الإشارة المصرية، ولا تتضمن حاليا نموذجا للذكاء الاصطناعي مدربا.</p></div>
 </section>
 
 <section class="section intro-grid" id="idea">
@@ -91,7 +91,7 @@
 
 <section class="section problem-solution">
   <article class="info-card problem-card"><span class="card-index">التحدي</span><div class="card-symbol">↔</div><h3>حاجز التواصل</h3><p>عدم معرفة الطرف الآخر بلغة الإشارة قد يجعل توصيل الاحتياجات اليومية أمرا صعبا ويزيد الاعتماد على وسيط.</p></article>
-  <article class="info-card solution-card"><span class="card-index">الحل المقترح</span><div class="card-symbol">⌁</div><h3>قفاز يستشعر الحركة</h3><p>حساسات تقيس انحناء الأصابع ووحدة حركة تلتقط اتجاه اليد، ثم يعالج ESP32 البيانات ويعرض النص ويشغّل الصوت.</p></article>
+  <article class="info-card solution-card"><span class="card-index">الحل المقترح</span><div class="card-symbol">⌁</div><h3>قفاز يستشعر الحركة</h3><p>حساسات تقيس انحناء الأصابع ووحدة حركة تلتقط اتجاه اليد، ثم يعالج Arduino UNO Rev3 البيانات ويعرض النص ويشغّل الصوت.</p></article>
 </section>
 
 <section class="section hardware-section">
@@ -100,10 +100,10 @@
     <p>تتوزع المكونات بين الاستشعار والمعالجة والعرض وإخراج الصوت والطاقة.</p>
   </div>
   <div class="hardware-grid">
-    <article class="hardware-card featured"><div class="hardware-visual"><span>01</span><b>ESP32</b><div class="chip-graphic">ESP32</div></div><h3>لوحة ESP32-WROOM-32</h3><p>المتحكم الرئيسي؛ يقرأ الحساسات ويعالج القيم وينفذ منطق التعرف.</p><small>المعالجة والتحكم</small></article>
+    <article class="hardware-card featured"><div class="hardware-visual"><span>01</span><b>UNO R3</b><div class="chip-graphic">UNO R3</div></div><h3>لوحة Arduino UNO Rev3</h3><p>المتحكم الرئيسي؛ يقرأ الحساسات ويعالج القيم وينفذ منطق التعرف.</p><small>المعالجة والتحكم</small></article>
     <article class="hardware-card"><div class="hardware-visual flex-visual"><span>02</span><b>FLEX × 5</b><div class="finger-lines">〰 〰 〰 〰 〰</div></div><h3>حساسات الانحناء</h3><p>خمسة حساسات، واحد لكل إصبع، لقياس مقدار الانحناء.</p><small>الاستشعار</small></article>
     <article class="hardware-card"><div class="hardware-visual mpu-visual"><span>03</span><b>MPU6050</b><div class="sensor-ring">✣</div></div><h3>وحدة الحركة MPU6050</h3><p>تقيس التسارع والدوران للمساعدة في تحديد اتجاه اليد وحركتها.</p><small>استشعار الحركة</small></article>
-    <article class="hardware-card"><div class="hardware-visual oled-visual"><span>04</span><b>OLED</b><div class="mini-screen">HELLO<br>مرحبا</div></div><h3>شاشة OLED SSD1306</h3><p>تعرض حالة النظام واسم الإشارة التي تم التعرف عليها.</p><small>عرض النص</small></article>
+    <article class="hardware-card"><div class="hardware-visual oled-visual"><span>04</span><b>LCD 16x2</b><div class="mini-screen">HELLO<br>مرحبا</div></div><h3>شاشة LCD 16x2</h3><p>تعرض حالة النظام واسم الإشارة التي تم التعرف عليها.</p><small>عرض النص</small></article>
     <article class="hardware-card"><div class="hardware-visual audio-visual"><span>05</span><b>DFPLAYER</b><div class="sound-wave">)))</div></div><h3>DFPlayer Mini + سماعة</h3><p>يشغّل ملفات MP3 مسجلة مسبقا مرتبطة بالإشارات.</p><small>الإخراج الصوتي</small></article>
     <article class="hardware-card"><div class="hardware-visual power-visual"><span>06</span><b>POWER</b><div class="battery">▰</div></div><h3>بطارية + TP4056 + منظم</h3><p>منظومة طاقة محمولة مع شحن خلية واحدة وتنظيم الجهد المناسب.</p><small>الطاقة</small></article>
   </div>
@@ -112,7 +112,7 @@
     <figure><img src="assets/images/sensor-layout.png" alt="توزيع حساسات الانحناء على الأصابع"><figcaption>توزيع الحساسات على الأصابع</figcaption></figure>
     <figure><img src="assets/images/glove-wiring.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>نموذج توصيل إلكتروني على لوحة تجارب</figcaption></figure>
     <figure><img src="assets/images/glove-prototype.png" alt="نموذج القفاز الذكي المركب"><figcaption>نموذج القفاز والمكونات المركبة</figcaption></figure>
-	<figure><img src="assets/images/SmartSignPic1.jpg" alt="توزيع حساسات الانحناء على الأصابع"><figcaption>لوحة التحكم ESP32 مع التوصيلات</figcaption></figure>
+	<figure><img src="assets/images/SmartSignPic1.jpg" alt="لوحة التحكم Arduino UNO Rev3 مع التوصيلات"><figcaption>لوحة التحكم Arduino UNO Rev3 مع التوصيلات</figcaption></figure>
     <figure><img src="assets/images/SmartSignPic2.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>تفاصيل التوصيلات الإلكترونية ولوحة التجارب من الخلف</figcaption></figure>
     <figure><img src="assets/images/SmartSignPic3.jpg" alt="نموذج توصيل القفاز على لوحة التجارب"><figcaption>تفاصيل التوصيلات الإلكترونية ولوحة التجارب من الامام</figcaption></figure>
 	
@@ -139,36 +139,55 @@
     <div class="flow-arrow">←</div>
     <div class="flow-step"><span>02</span><div class="flow-icon">⌁</div><h3>قراءة الحساسات</h3><p>قياس انحناء الأصابع واتجاه اليد.</p></div>
     <div class="flow-arrow">←</div>
-    <div class="flow-step"><span>03</span><div class="flow-icon">▦</div><h3>المعالجة</h3><p>ESP32 يقارن القراءات بالقوالب المدربة.</p></div>
+    <div class="flow-step"><span>03</span><div class="flow-icon">▦</div><h3>المعالجة</h3><p>Arduino UNO Rev3 يقارن القراءات بالقوالب المدربة.</p></div>
     <div class="flow-arrow">←</div>
-    <div class="flow-step"><span>04</span><div class="flow-icon">Aa</div><h3>عرض النص</h3><p>إظهار الكلمة على شاشة OLED.</p></div>
+    <div class="flow-step"><span>04</span><div class="flow-icon">Aa</div><h3>عرض النص</h3><p>إظهار الكلمة على شاشة LCD 16x2.</p></div>
     <div class="flow-arrow">←</div>
     <div class="flow-step"><span>05</span><div class="flow-icon">♫</div><h3>إخراج الصوت</h3><p>تشغيل ملف MP3 الموافق للإشارة.</p></div>
   </div>
   <div class="architecture">
-    <div class="arch-node sensors">Flex Sensors × 5<br><small>MPU6050</small></div><span>→</span><div class="arch-node controller">ESP32<br><small>قراءة ومعالجة</small></div><span>→</span><div class="arch-node outputs">OLED + DFPlayer<br><small>نص وصوت</small></div>
+    <div class="arch-node sensors">Flex Sensors × 5<br><small>MPU6050</small></div><span>→</span><div class="arch-node controller">Arduino UNO R3<br><small>قراءة ومعالجة</small></div><span>→</span><div class="arch-node outputs">LCD 16x2 + DFPlayer<br><small>نص وصوت</small></div>
   </div>
 </section>
 
 <section class="section demo-section" id="demo">
-  <div class="section-heading"><div><span class="section-kicker">04 / اختبار الاتصال الفعلي</span><h2>اتصل بالقفاز من المتصفح</h2></div><p>تجربة اختيارية عبر USB Serial لقراءة الرسائل التي يرسلها ESP32.</p></div>
+  <div class="section-heading">
+    <div><span class="section-kicker">04 / اختبار الاتصال الفعلي</span><h2>اتصل بالقفاز من المتصفح</h2></div>
+    <p>تجربة اختيارية عبر USB Serial لقراءة الرسائل التي يرسلها المتحكم (Arduino UNO Rev3 أو ESP32).</p>
+  </div>
   <div class="demo-panel">
     <div class="demo-info">
       <div class="connection-status"><span id="connectionDot"></span><b id="connectionText">غير متصل</b></div>
       <h3>مراقبة البيانات الحقيقية</h3>
-      <p>استخدم متصفح Chrome أو Edge على كمبيوتر يدعم Web Serial، ثم وصل لوحة ESP32 بكابل USB بيانات واضغط اتصال.</p>
-      <ol><li>اختر منفذ ESP32 من نافذة المتصفح.</li><li>اضبط سرعة الاتصال على 115200.</li><li>حرّك الحساسات أو نفّذ المعايرة وراقب الرسائل.</li></ol>
-      <button class="btn primary" id="connectBtn">اتصال بلوحة ESP32</button>
+      <p>استخدم متصفح Chrome أو Edge على كمبيوتر يدعم Web Serial، ثم وصل اللوحة بكابل USB بيانات واضغط اتصال.</p>
+
+      <!-- اختيار نوع اللوحة -->
+      <div class="board-selector">
+        <label for="boardType">🔌 نوع اللوحة:</label>
+        <select id="boardType">
+          <option value="uno">Arduino UNO Rev3</option>
+          <option value="esp32">ESP32-WROOM-32</option>
+        </select>
+      </div>
+
+      <ol>
+        <li>اختر نوع اللوحة من القائمة أعلاه.</li>
+        <li>اضغط "اتصال" واختر منفذ اللوحة من نافذة المتصفح.</li>
+        <li id="baudHint">سرعة الاتصال: 115200 (Arduino UNO Rev3).</li>
+        <li>حرّك الحساسات أو نفّذ المعايرة وراقب الرسائل.</li>
+      </ol>
+
+      <button class="btn primary" id="connectBtn">اتصال باللوحة</button>
       <button class="btn outline" id="disconnectBtn" disabled>إنهاء الاتصال</button>
       <p class="compat-note" id="serialSupport">التحقق من دعم Web Serial...</p>
     </div>
     <div class="serial-screen">
-      <div class="terminal-top"><span></span><span></span><span></span><b>ESP32 SERIAL MONITOR</b><small id="baudLabel">115200 baud</small></div>
-      <div class="terminal-output" id="serialOutput" aria-live="polite"><p class="terminal-muted">بانتظار الاتصال...<br>ستظهر هنا الرسائل الفعلية القادمة من لوحة ESP32.</p></div>
+      <div class="terminal-top"><span></span><span></span><span></span><b>MARO SERIAL MONITOR</b><small id="baudLabel">115200 baud</small></div>
+      <div class="terminal-output" id="serialOutput" aria-live="polite"><p class="terminal-muted">بانتظار الاتصال...<br>ستظهر هنا الرسائل الفعلية القادمة من اللوحة.</p></div>
       <div class="terminal-bottom"><span id="lineCount">0 سطر</span><span>USB · READ ONLY</span></div>
     </div>
   </div>
-  <div class="serial-warning"><b>مهم:</b> هذه الأداة تقرأ مخرجات Serial فقط ولا تتحكم في القفاز ولا تستبدل البرنامج الموجود على ESP32. قد لا تعمل على بعض الهواتف أو المتصفحات. يجب أن يكون البرنامج مرفوعا وأن يرسل بيانات عبر المنفذ التسلسلي.</div>
+  <div class="serial-warning"><b>مهم:</b> هذه الأداة تقرأ مخرجات Serial فقط ولا تتحكم في القفاز ولا تستبدل البرنامج الموجود على اللوحة. قد لا تعمل على بعض الهواتف أو المتصفحات. يجب أن يكون البرنامج مرفوعا وأن يرسل بيانات عبر المنفذ التسلسلي.</div>
 </section>
 
 <!-- =================== قسم محاكاة الكاميرا (CV) المدمج =================== -->
@@ -228,6 +247,10 @@
       </div>
     </div>
   </div>
+
+  <div class="cv-warning">
+    <b>تنبيه:</b> هذه المحاكاة تعمل بالكامل داخل متصفحك ولا ترسل أي بيانات للخارج. تختلف عن القفاز الفعلي في أنها تعتمد على رؤية اليد بالكاميرا بدلاً من حساسات الانحناء، وهي أداة تعليمية لتجربة مفهوم التدريب والتعرف.
+  </div>
 </section>
 <!-- =================== نهاية قسم محاكاة الكاميرا =================== -->
 
@@ -271,7 +294,7 @@
 </section>
 
 <section class="closing" id="MARO">
-  <img class="brand-logo"src="assets/images/student-leader.png"alt="MARO - قائد المشروع"width="200"height="200">
+  <img class="brand-logo" src="assets/images/student-leader.png" alt="MARO - قائد المشروع" width="200" height="200">
   <p align="center">
   <a href="#">
   <img src="assets/images/separator.svg" alt="MARO Smart Sign Glove" width="100%" />
