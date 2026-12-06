@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap'); :root {
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+
+:root {
     --bg: #071629;
     --bg2: #0b2038;
     --panel: #102943;
@@ -9,7 +11,7 @@
     --muted: #a8bbcd;
     --line: rgba(180,210,235,.14);
     --green: #4be0a2;
-    --red: #ff7272
+    --red: #ff7272;
     --header-h: 78px;
     --surface: #102943;
     --border: rgba(180,210,235,.14);
@@ -1447,7 +1449,7 @@ footer {
     }
 }
 
-/* ====== Ù‚Ø³Ù… Ù…Ø­Ø§ÙƒØ§Ø© Ø§Ù„ÙƒØ§Ù…ÙŠØ±Ø§ (CV) â€” Ø£Ù†Ù…Ø§Ø· Ù…Ø®ØµØµØ© Ù„Ù„Ù‚Ø³Ù… ÙÙ‚Ø· ====== */
+/* ====== قسم محاكاة الكاميرا (CV) — أنماط مخصصة للقسم فقط ====== */
 .cv-section {
     --cv-bg: #0a0f1d;
     --cv-surface: #121b2f;
@@ -1501,17 +1503,9 @@ footer {
 }
 
 @keyframes cv-pulse {
-    0% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.4;
-    }
-
-    100% {
-        opacity: 1;
-    }
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
 }
 
 .camera-grid {
@@ -1690,17 +1684,9 @@ footer {
 }
 
 @keyframes cv-trainingPulse {
-    0% {
-        border-color: var(--cv-success);
-    }
-
-    50% {
-        border-color: var(--cv-primary);
-    }
-
-    100% {
-        border-color: var(--cv-success);
-    }
+    0% { border-color: var(--cv-success); }
+    50% { border-color: var(--cv-primary); }
+    100% { border-color: var(--cv-success); }
 }
 
 .cv-note {
@@ -1902,14 +1888,16 @@ footer {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
 }
+
 /* ================================================================
-   📲 مودال تعليمات iOS
+   📲 الخلفية المعتمة + مودال تعليمات iOS
    ================================================================ */
 .install-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   z-index: 100000;
   animation: fadeIn 0.3s ease;
 }
@@ -2088,6 +2076,7 @@ footer {
 .voice-selector select:focus {
   box-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
 }
+
 /* ================================================================
    🔔 نظام الإشعارات Toast
    ================================================================ */
