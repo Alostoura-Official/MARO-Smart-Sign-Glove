@@ -228,6 +228,7 @@ Supported Sign Recognition
 │   └── ⚙️ vite.config.js
 ├── 📄 desktop.ini
 ├── 🌐 index.html
+├── 🌐 offline.html
 ├── 📄 LICENSE
 ├── 📄 manifest.webmanifest
 ├── 📖 README.md
