@@ -3,14 +3,16 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.3.7
+   Version: V1.4.0
    - Root site works fully offline
    - Simulator failure NEVER affects the root site
-   - Isolated non-blocking simulator retry (background)
+   - Isolated non-blocking simulator retry
+   - FULLY AUTOMATIC updates (no user action)
+   - Complete removal of old caches
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.3.7";
+const CACHE_VERSION = "MARO-V1.4.0";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -19,8 +21,6 @@ const MAX_RUNTIME_ITEMS = 250;
 
 /* =========================================================
    REQUIRED FILES (ROOT ONLY)
-   فشل أي ملف هنا يمنع التثبيت — لكنها ملفات الجذر فقط
-   ولا تحتوي أي شيء من simulator/
    ========================================================= */
 
 const REQUIRED_FILES = [
@@ -256,7 +256,6 @@ let simFullyCached = false;
 
 /* =========================================================
    TRY CACHE SIMULATOR ONCE (BACKGROUND)
-   لا تُنتظر، لا تحجب، لا تكسر أي طلب
    ========================================================= */
 
 async function tryCacheSimulatorOnce() {
@@ -282,7 +281,6 @@ async function tryCacheSimulatorOnce() {
         SIMULATOR_FILES.map(async path => {
           const url = resolveURL(path);
 
-          // موجود مسبقًا؟ لا تعده
           const existing = await cache.match(url.href);
           if (existing) return;
 
@@ -320,9 +318,6 @@ async function tryCacheSimulatorOnce() {
 
 /* =========================================================
    INSTALL
-   1) الجذر الإلزامي (فشله = فشل التثبيت)
-   2) المحاكي (اختياري — فشله لا يؤثر)
-   3) الملفات الإضافية (اختيارية)
    ========================================================= */
 
 self.addEventListener("install", event => {
@@ -352,7 +347,7 @@ self.addEventListener("install", event => {
         throw error;
       }
 
-      /* ---------- 2) المحاكي (اختياري بالكامل) ---------- */
+      /* ---------- 2) المحاكي (اختياري) ---------- */
       try {
         const simulatorResults = await Promise.allSettled(
           SIMULATOR_FILES.map(async path => {
@@ -382,7 +377,6 @@ self.addEventListener("install", event => {
           );
         }
       } catch (simError) {
-        // أي خطأ غير متوقع هنا لا يجب أن يكسر التثبيت
         console.warn(
           "[MARO SW] Simulator install stage skipped:",
           simError?.message || simError
@@ -429,7 +423,7 @@ self.addEventListener("install", event => {
         );
       }
 
-      /* ---------- 4) تفعيل فوري ---------- */
+      /* ---------- 4) تفعيل فوري (تحديث تلقائي) ---------- */
       await self.skipWaiting();
     })()
   );
@@ -437,26 +431,33 @@ self.addEventListener("install", event => {
 
 /* =========================================================
    ACTIVATE
+   - حذف كل الكاشات القديمة تمامًا (بما فيها اليتيمة)
+   - claim + إبلاغ الصفحات + إعادة تحميل تلقائي
    ========================================================= */
 
 self.addEventListener("activate", event => {
   event.waitUntil(
     (async () => {
+      /* ---------- 1) حذف كل الكاشات القديمة تمامًا ---------- */
       const keys = await caches.keys();
 
       const oldCaches = keys.filter(
-        key =>
-          key.startsWith(`${CACHE_PREFIX}-`) &&
-          key !== SHELL_CACHE &&
-          key !== RUNTIME_CACHE
+        key => key !== SHELL_CACHE && key !== RUNTIME_CACHE
       );
 
-      await Promise.all(oldCaches.map(key => caches.delete(key)));
+      await Promise.all(
+        oldCaches.map(key => {
+          console.log("[MARO SW] Deleting old cache:", key);
+          return caches.delete(key);
+        })
+      );
 
+      /* ---------- 2) الاستيلاء على كل الصفحات ---------- */
       await self.clients.claim();
 
       console.log(`[MARO SW] Active: ${CACHE_VERSION}`);
 
+      /* ---------- 3) إبلاغ كل الصفحات + إعادة تحميل تلقائي ---------- */
       const clients = await self.clients.matchAll({
         type: "window",
         includeUncontrolled: true
@@ -467,9 +468,18 @@ self.addEventListener("activate", event => {
           type: "MARO_SW_ACTIVATED",
           version: CACHE_VERSION
         });
+
+        // إعادة تحميل تلقائية لضمان النسخة الجديدة
+        try {
+          if ("navigate" in client) {
+            await client.navigate(client.url).catch(() => {});
+          }
+        } catch {
+          // تجاهل — بعض البيئات لا تدعم navigate
+        }
       }
 
-      // محاولة إضافية بعد التفعيل (معزولة تمامًا)
+      /* ---------- 4) محاولة إضافية للمحاكي ---------- */
       if (!simFullyCached) {
         tryCacheSimulatorOnce().catch(() => undefined);
       }
@@ -532,7 +542,6 @@ function staleWhileRevalidate(request, event) {
     }
   })();
 
-  // سجّل waitUntil فورًا قبل أي await
   event.waitUntil(
     updatePromise.then(() => undefined).catch(() => undefined)
   );
@@ -733,7 +742,6 @@ self.addEventListener("fetch", event => {
   if (!isSameOrigin(url) && !isAllowedExternal(url)) return;
 
   /* ---------- إعادة محاولة المحاكي (معزولة تمامًا) ---------- */
-  // تُطلق فقط لطلبات HTML من الجذر، ولا تنتظرها الصفحة
   if (
     isSameOrigin(url) &&
     isHtmlRequest(request) &&
@@ -795,6 +803,10 @@ self.addEventListener("message", event => {
       type: "MARO_SW_VERSION",
       version: CACHE_VERSION
     });
+  }
+
+  if (event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
   }
 });
 
