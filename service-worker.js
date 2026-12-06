@@ -3,17 +3,17 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.4.2
+   Version: V1.4.3
+   - Root "/" ALWAYS available offline (fixes refresh offline)
    - Root site works fully offline
    - Simulator failure NEVER affects the root site
    - Isolated non-blocking simulator retry
    - FULLY AUTOMATIC updates (no user action)
    - Complete removal of old caches
-   - Corrected paths to match project structure
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.4.2";
+const CACHE_VERSION = "MARO-V1.4.3";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -22,10 +22,11 @@ const MAX_RUNTIME_ITEMS = 250;
 
 /* =========================================================
    REQUIRED FILES (ROOT ONLY)
-   فشل أي ملف هنا يمنع التثبيت — لكنها ملفات الجذر فقط
+   "./" مضاف لضمان عمل Refresh offline
    ========================================================= */
 
 const REQUIRED_FILES = [
+  "./",                     // ← الجذر إلزامي
   "./index.html",
   "./offline.html",
   "./manifest.webmanifest",
@@ -41,7 +42,6 @@ const REQUIRED_FILES = [
 
 /* =========================================================
    SIMULATOR FILES (OPTIONAL — FULLY ISOLATED)
-   المسارات مصححة حسب هيكل المشروع الفعلي
    ========================================================= */
 
 const SIMULATOR_FILES = [
@@ -65,8 +65,6 @@ const SIMULATOR_FILES = [
    ========================================================= */
 
 const APP_SHELL = [
-  "./",
-
   // Icons
   "./assets/icons/apple-touch-icon.png",
   "./assets/icons/favicon-32.png",
@@ -222,6 +220,38 @@ async function trimRuntimeCache() {
 }
 
 /* =========================================================
+   ROOT / HTML FALLBACK SEARCH (متعدد المستويات)
+   ========================================================= */
+
+async function findCachedHtml(request) {
+  // 1) الطلب نفسه
+  const direct = await caches.match(request);
+  if (direct) return direct;
+
+  // 2) index.html
+  const indexURL = new URL("index.html", self.location.href);
+  const indexCached = await caches.match(indexURL.href);
+  if (indexCached) return indexCached;
+
+  // 3) الجذر "./"
+  const rootURL = new URL("./", self.location.href);
+  const rootCached = await caches.match(rootURL.href);
+  if (rootCached) return rootCached;
+
+  // 4) الجذر بدون شرطة
+  const rootNoSlash = new URL(".", self.location.href).href;
+  const rootNoSlashCached = await caches.match(rootNoSlash);
+  if (rootNoSlashCached) return rootNoSlashCached;
+
+  // 5) offline.html
+  const offlineURL = new URL("offline.html", self.location.href);
+  const offlineCached = await caches.match(offlineURL.href);
+  if (offlineCached) return offlineCached;
+
+  return null;
+}
+
+/* =========================================================
    SIMULATOR OFFLINE FALLBACK PAGE
    ========================================================= */
 
@@ -332,9 +362,6 @@ async function tryCacheSimulatorOnce() {
 
 /* =========================================================
    INSTALL
-   1) الجذر الإلزامي (فشله = فشل التثبيت)
-   2) المحاكي (اختياري — فشله لا يؤثر)
-   3) الملفات الإضافية (اختيارية)
    ========================================================= */
 
 self.addEventListener("install", event => {
@@ -364,7 +391,7 @@ self.addEventListener("install", event => {
         throw error;
       }
 
-      /* ---------- 2) المحاكي (اختياري بالكامل) ---------- */
+      /* ---------- 2) المحاكي (اختياري) ---------- */
       try {
         const simulatorResults = await Promise.allSettled(
           SIMULATOR_FILES.map(async path => {
@@ -440,7 +467,7 @@ self.addEventListener("install", event => {
         );
       }
 
-      /* ---------- 4) تفعيل فوري (تحديث تلقائي) ---------- */
+      /* ---------- 4) تفعيل فوري ---------- */
       await self.skipWaiting();
     })()
   );
@@ -448,14 +475,11 @@ self.addEventListener("install", event => {
 
 /* =========================================================
    ACTIVATE
-   - حذف كل الكاشات القديمة تمامًا
-   - claim + إبلاغ الصفحات + إعادة تحميل تلقائي
    ========================================================= */
 
 self.addEventListener("activate", event => {
   event.waitUntil(
     (async () => {
-      /* ---------- 1) حذف كل الكاشات القديمة تمامًا ---------- */
       const keys = await caches.keys();
 
       const oldCaches = keys.filter(
@@ -469,12 +493,10 @@ self.addEventListener("activate", event => {
         })
       );
 
-      /* ---------- 2) الاستيلاء على كل الصفحات ---------- */
       await self.clients.claim();
 
       console.log(`[MARO SW] Active: ${CACHE_VERSION}`);
 
-      /* ---------- 3) إبلاغ كل الصفحات + إعادة تحميل تلقائي ---------- */
       const clients = await self.clients.matchAll({
         type: "window",
         includeUncontrolled: true
@@ -495,7 +517,6 @@ self.addEventListener("activate", event => {
         }
       }
 
-      /* ---------- 4) محاولة إضافية للمحاكي ---------- */
       if (!simFullyCached) {
         tryCacheSimulatorOnce().catch(() => undefined);
       }
@@ -504,7 +525,7 @@ self.addEventListener("activate", event => {
 });
 
 /* =========================================================
-   NETWORK FIRST (HTML)
+   NETWORK FIRST (HTML) — مع fallback متعدد المستويات
    ========================================================= */
 
 async function networkFirst(request) {
@@ -520,16 +541,9 @@ async function networkFirst(request) {
 
     return response;
   } catch (error) {
-    const cachedPage = await caches.match(request);
-    if (cachedPage) return cachedPage;
-
-    const indexURL = new URL("index.html", self.location.href);
-    const cachedIndex = await caches.match(indexURL.href);
-    if (cachedIndex) return cachedIndex;
-
-    const offlineURL = new URL("offline.html", self.location.href);
-    const cachedOffline = await caches.match(offlineURL.href);
-    if (cachedOffline) return cachedOffline;
+    // بحث متعدد المستويات في الكاش
+    const cachedHtml = await findCachedHtml(request);
+    if (cachedHtml) return cachedHtml;
 
     if (isSimulatorRequest(url)) {
       return simulatorOfflineResponse();
@@ -757,7 +771,7 @@ self.addEventListener("fetch", event => {
 
   if (!isSameOrigin(url) && !isAllowedExternal(url)) return;
 
-  /* ---------- إعادة محاولة المحاكي (معزولة تمامًا) ---------- */
+  /* ---------- إعادة محاولة المحاكي (معزولة) ---------- */
   if (
     isSameOrigin(url) &&
     isHtmlRequest(request) &&
@@ -769,6 +783,12 @@ self.addEventListener("fetch", event => {
     event.waitUntil(
       tryCacheSimulatorOnce().catch(() => undefined)
     );
+  }
+
+  /* ---------- أولوية قصوى لطلبات navigate ---------- */
+  if (request.mode === "navigate") {
+    event.respondWith(networkFirst(request));
+    return;
   }
 
   /* ---------- المعالجة العادية ---------- */
