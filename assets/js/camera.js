@@ -10,7 +10,7 @@ const trainedList = document.getElementById('trainedList');
 const placeholder = document.getElementById('videoPlaceholder');
 const trainBtn = document.getElementById('trainBtn');
 const trainingPanel = document.getElementById('trainingPanel');
-const cameraToggleBtn = document.getElementById('cameraToggleBtn');  // ← زر موحّد
+const cameraToggleBtn = document.getElementById('cameraToggleBtn');
 const clearAllBtn = document.getElementById('clearAllBtn');
 const gestureNameInput = document.getElementById('gestureName');
 
@@ -25,34 +25,47 @@ let trainingName = '';
 let currentFingerAngles = [];
 let cameraStream = null;
 let isProcessing = false;
-let cameraActive = false;   // ← حالة الكاميرا
+let cameraActive = false;
 
+/* =========================================================
+   تحميل / حفظ الإشارات
+   ========================================================= */
 function loadTrainedGestures() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(saved) ? saved.filter(g => g && typeof g.name === 'string' && Array.isArray(g.angles) && g.angles.length === 5) : [];
+    return Array.isArray(saved)
+      ? saved.filter(g => g && typeof g.name === 'string' && Array.isArray(g.angles) && g.angles.length === 5)
+      : [];
   } catch (_) { return []; }
 }
 trainedGestures.forEach(g => { if (!g.id) g.id = makeGestureId(); });
+
 function persistGestures() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trainedGestures)); }
   catch (_) { statusBox.innerText = '⚠️ تعذر حفظ الإشارات في ذاكرة الجهاز'; }
 }
-function makeGestureId() { return 'g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+
+function makeGestureId() {
+  return 'g-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
+
 updateTrainedList();
 
-// --- إعدادات التعرف (State Machine) ---
+/* =========================================================
+   إعدادات التعرف (State Machine)
+   ========================================================= */
 let currentRecognizedGesture = null;
 let lastSpokenGesture = null;
 let stableFrames = 0;
 const REQUIRED_STABLE_FRAMES = 10;
 let lastSeenTime = 0;
 
-// --- قفل زمني للنطق (Cooldown) ---
 let lastSpokenTime = 0;
 const SPEAK_COOLDOWN_MS = 3000;
 
-// --- تهيئة MediaPipe ---
+/* =========================================================
+   تهيئة MediaPipe
+   ========================================================= */
 async function initMediaPipe() {
   statusBox.innerText = '⏳ جاري تحميل نماذج الذكاء الاصطناعي...';
   try {
@@ -76,7 +89,9 @@ async function initMediaPipe() {
 }
 initMediaPipe();
 
-// --- تحديث مظهر زر التشغيل/الإيقاف ---
+/* =========================================================
+   تحديث مظهر زر التشغيل/الإيقاف
+   ========================================================= */
 function updateToggleBtn() {
   if (!cameraToggleBtn) return;
   if (cameraActive) {
@@ -90,7 +105,9 @@ function updateToggleBtn() {
   }
 }
 
-// --- تبديل الكاميرا (تشغيل/إيقاف) ---
+/* =========================================================
+   تبديل الكاميرا (تشغيل/إيقاف)
+   ========================================================= */
 async function toggleCamera() {
   if (cameraActive) {
     stopCamera();
@@ -99,7 +116,9 @@ async function toggleCamera() {
   }
 }
 
-// --- تشغيل الكاميرا ---
+/* =========================================================
+   تشغيل الكاميرا
+   ========================================================= */
 async function startCamera() {
   if (!handLandmarker) {
     if (typeof showToast === 'function') showToast('النموذج لا يزال يُحمّل، انتظر قليلاً.', 'warn');
@@ -129,7 +148,9 @@ async function startCamera() {
   }
 }
 
-// --- إيقاف الكاميرا ---
+/* =========================================================
+   إيقاف الكاميرا
+   ========================================================= */
 function stopCamera() {
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
@@ -158,7 +179,9 @@ function stopCamera() {
 }
 window.stopCamera = stopCamera;
 
-// --- حلقة معالجة الفيديو ---
+/* =========================================================
+   حلقة معالجة الفيديو
+   ========================================================= */
 function processFrame() {
   if (!isProcessing) return;
 
@@ -176,8 +199,8 @@ function processFrame() {
 
     if (results.landmarks && results.landmarks.length > 0) {
       const landmarks = results.landmarks[0];
-      drawingUtils.drawConnectors(landmarks, HandLandmarker.HAND_CONNECTIONS, {color: '#00e5ff', lineWidth: 3});
-      drawingUtils.drawLandmarks(landmarks, {color: '#7c4dff', lineWidth: 1, radius: 3});
+      drawingUtils.drawConnectors(landmarks, HandLandmarker.HAND_CONNECTIONS, { color: '#00e5ff', lineWidth: 3 });
+      drawingUtils.drawLandmarks(landmarks, { color: '#7c4dff', lineWidth: 1, radius: 3 });
 
       currentFingerAngles = calculateFingerAngles(landmarks);
       lastSeenTime = Date.now();
@@ -200,7 +223,9 @@ function processFrame() {
   requestAnimationFrame(processFrame);
 }
 
-// --- حساب زوايا الإصابع ---
+/* =========================================================
+   حساب زوايا الإصابع
+   ========================================================= */
 function calculateFingerAngles(landmarks) {
   const fingers = [
     [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]
@@ -210,11 +235,11 @@ function calculateFingerAngles(landmarks) {
     const p1 = landmarks[finger[1]];
     const p2 = landmarks[finger[2]];
     const p3 = landmarks[finger[3]];
-    const v1 = {x: p2.x - p1.x, y: p2.y - p1.y};
-    const v2 = {x: p3.x - p2.x, y: p3.y - p2.y};
+    const v1 = { x: p2.x - p1.x, y: p2.y - p1.y };
+    const v2 = { x: p3.x - p2.x, y: p3.y - p2.y };
     const dot = v1.x * v2.x + v1.y * v2.y;
-    const mag1 = Math.sqrt(v1.x**2 + v1.y**2);
-    const mag2 = Math.sqrt(v2.x**2 + v2.y**2);
+    const mag1 = Math.sqrt(v1.x ** 2 + v1.y ** 2);
+    const mag2 = Math.sqrt(v2.x ** 2 + v2.y ** 2);
     let angle = Math.acos(dot / (mag1 * mag2)) * (180 / Math.PI);
     angles.push(angle);
   });
@@ -231,7 +256,9 @@ function resetRecognitionState() {
   if (oledSub) oledSub.innerText = 'No gesture detected';
 }
 
-// --- دالة تبديل وضع التدريب ---
+/* =========================================================
+   تبديل وضع التدريب
+   ========================================================= */
 function toggleTraining() {
   if (isTrainingMode) {
     isTrainingMode = false;
@@ -270,7 +297,9 @@ function toggleTraining() {
   resetRecognitionState();
 }
 
-// --- إنهاء التدريب وحفظ الإشارة ---
+/* =========================================================
+   إنهاء التدريب وحفظ الإشارة
+   ========================================================= */
 function finishTraining() {
   if (trainingSamples.length < 10) {
     statusBox.innerText = '⚠️ لم يتم تسجيل عينات كافية. حاول مرة أخرى.';
@@ -318,7 +347,9 @@ function finishTraining() {
   }
 }
 
-// --- التعرف التلقائي ---
+/* =========================================================
+   التعرف التلقائي (State Machine + Cooldown)
+   ========================================================= */
 function recognizeGesture() {
   if (currentFingerAngles.length === 0) return;
 
@@ -375,6 +406,9 @@ function recognizeGesture() {
   }
 }
 
+/* =========================================================
+   عرض قائمة الإشارات المدربة
+   ========================================================= */
 function updateTrainedList() {
   trainedList.replaceChildren();
   if (trainedGestures.length === 0) {
@@ -406,6 +440,9 @@ function updateTrainedList() {
   });
 }
 
+/* =========================================================
+   تعديل / حذف إشارة
+   ========================================================= */
 function editGesture(id) {
   const gesture = trainedGestures.find(g => g.id === id);
   if (!gesture) return;
@@ -467,7 +504,9 @@ function clearAll() {
   }
 }
 
-// دالة تشغيل الصوت
+/* =========================================================
+   دالة تشغيل الصوت — تدعم اختيار ذكر/أنثى
+   ========================================================= */
 function speak(text) {
   if (!('speechSynthesis' in window)) return;
 
@@ -516,7 +555,9 @@ function speak(text) {
   }
 }
 
-// ربط الأحداث
+/* =========================================================
+   ربط الأحداث
+   ========================================================= */
 if (cameraToggleBtn) cameraToggleBtn.addEventListener('click', toggleCamera);
 trainBtn.addEventListener('click', toggleTraining);
 clearAllBtn.addEventListener('click', clearAll);
