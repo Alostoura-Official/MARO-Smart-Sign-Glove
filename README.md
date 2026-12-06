@@ -171,8 +171,8 @@ Supported Sign Recognition
 │   │   ├── 🖼️ flex-sensor-wiring.jpg
 │   │   ├── 🖼️ glove-prototype.png
 │   │   ├── 🖼️ glove-wiring.jpg
-│   │   ├── 🖼️ jumper-wires-connection-set (1).jpg
-│   │   ├── 🖼️ jumper-wires-connection-set (2).jpg
+│   │   ├── 🖼️ jumper-wires-connection-set-1.jpg
+│   │   ├── 🖼️ jumper-wires-connection-set-2.jpg
 │   │   ├── 🖼️ sensor-layout.png
 │   │   ├── 🖼️ separator.svg
 │   │   ├── 🖼️ SmartSignPic1.jpg
@@ -197,8 +197,22 @@ Supported Sign Recognition
 │   ├── 📖 06_دليل_التشغيل_دون_إنترنت.md
 │   └── 🌐 scientific-poster.html
 ├── 📂 firmware
-│   ├── 📄 MARO_Smart_Sign_Glove.ino
-│   └── 📄 MARO_Smart_Sign_Glove.obj
+│   ├── 📂 Arduino
+│   │   ├── 📂 Auto_Calibration
+│   │   │   └── 📄 Auto_Calibration.ino
+│   │   ├── 📂 Flex_Sensors_Reading_Test
+│   │   │   └── 📄 Flex_Sensors_Reading_Test.ino
+│   │   ├── 📂 Hardware_Test
+│   │   │   └── 📄 Hardware_Test.ino
+│   │   ├── 📂 libraries
+│   │   │   └── 📂 MaroArabic
+│   │   │       └── 📄 MaroArabic.h
+│   │   ├── 📂 Maro_Ar
+│   │   │   └── 📄 Maro_Ar.ino
+│   │   └── 📂 Maro_En
+│   │       └── 📄 Maro_En.ino
+│   ├── 📄 MARO_Smart_Sign_Glove.obj
+│   └── 📄 MARO_Smart_Sign_Glove_ESP32.ino
 ├── 📂 hardware
 │   ├── 📖 جدول_التوصيلات.md
 │   └── 📖 قائمة_المكونات.md
@@ -228,9 +242,9 @@ Supported Sign Recognition
 │   └── ⚙️ vite.config.js
 ├── 📄 desktop.ini
 ├── 🌐 index.html
-├── 🌐 offline.html
 ├── 📄 LICENSE
 ├── 📄 manifest.webmanifest
+├── 🌐 offline.html
 ├── 📖 README.md
 └── ⚙️ service-worker.js
 ```
