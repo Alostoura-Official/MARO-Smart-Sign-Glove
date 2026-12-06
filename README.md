@@ -240,7 +240,6 @@ Supported Sign Recognition
 │   ├── 🗃️ package-lock.json
 │   ├── 🎨 style.css
 │   └── ⚙️ vite.config.js
-├── 📄 desktop.ini
 ├── 🌐 index.html
 ├── 📄 LICENSE
 ├── 📄 manifest.webmanifest
