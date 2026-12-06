@@ -5,7 +5,7 @@
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.7.6";
+const CACHE_VERSION = "MARO-V1.7.7";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -95,8 +95,8 @@ const APP_SHELL = [
   "./docs/06_دليل_التشغيل_دون_إنترنت.md",
   "./docs/scientific-poster.html",
 
-  "./firmware/MARO_Smart_Sign_Glove.ino",
   "./firmware/MARO_Smart_Sign_Glove.obj",
+  "./firmware/MARO_Smart_Sign_Glove_ESP32.ino",
 
   "./hardware/جدول_التوصيلات.md",
   "./hardware/قائمة_المكونات.md",
