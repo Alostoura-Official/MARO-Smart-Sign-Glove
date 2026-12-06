@@ -2187,3 +2187,34 @@ footer {
 .board-selector select:focus {
   box-shadow: 0 0 8px rgba(49,214,232,.4);
 }
+/* ================================================================
+   🎥 زر إغلاق الكاميرا
+   ================================================================ */
+#stopCameraBtn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  display: none;
+  font-size: 12px;
+  padding: 8px 14px;
+  background: var(--cv-danger);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: 'Cairo', sans-serif;
+  transition: 0.3s;
+  box-shadow: 0 4px 12px rgba(255, 61, 113, 0.4);
+}
+
+#stopCameraBtn:hover {
+  background: #ff5c8a;
+  box-shadow: 0 0 15px rgba(255, 61, 113, 0.6);
+  transform: translateY(-1px);
+}
+
+#stopCameraBtn:active {
+  transform: translateY(0);
+}
