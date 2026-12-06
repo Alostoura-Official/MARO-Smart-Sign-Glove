@@ -24,11 +24,30 @@
 }
 
 
-/* إخفاء شريط التمرير الأفقي في كل المتصفحات */
-::-webkit-scrollbar {
-    width: 0px;
-    height: 0px;
-    background: transparent;
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: clip !important;
+}
+
+body {
+    position: relative;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    width: 100%;
 }
 
 html {
