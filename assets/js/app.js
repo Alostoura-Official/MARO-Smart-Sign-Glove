@@ -322,7 +322,7 @@ if (quizContent) {
   renderQuestion();
 }
 /* =========================================================
-   📲 نظام تثبيت التطبيق PWA — المصدر الوحيد للتثبيت
+   📲 نظام تثبيت التطبيق PWA 
    ========================================================= */
 (function () {
   'use strict';
@@ -359,7 +359,6 @@ if (quizContent) {
   const isAndroid = /Android/.test(ua);
   const isDesktop = !isIOS && !isAndroid;
 
-  // فحص فترة الرفض
   const dismissedTime = localStorage.getItem('install-dismissed');
   if (dismissedTime) {
     const daysSince = (Date.now() - +dismissedTime) / (1000 * 60 * 60 * 24);
