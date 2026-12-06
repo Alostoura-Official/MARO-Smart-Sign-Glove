@@ -3,16 +3,17 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.4.0
+   Version: V1.4.1
    - Root site works fully offline
    - Simulator failure NEVER affects the root site
    - Isolated non-blocking simulator retry
    - FULLY AUTOMATIC updates (no user action)
    - Complete removal of old caches
+   - Corrected paths to match project structure
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.4.0";
+const CACHE_VERSION = "MARO-V1.4.1";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -21,6 +22,7 @@ const MAX_RUNTIME_ITEMS = 250;
 
 /* =========================================================
    REQUIRED FILES (ROOT ONLY)
+   فشل أي ملف هنا يمنع التثبيت — لكنها ملفات الجذر فقط
    ========================================================= */
 
 const REQUIRED_FILES = [
@@ -39,14 +41,23 @@ const REQUIRED_FILES = [
 
 /* =========================================================
    SIMULATOR FILES (OPTIONAL — FULLY ISOLATED)
+   المسارات مصححة حسب هيكل المشروع الفعلي
    ========================================================= */
 
 const SIMULATOR_FILES = [
   "./simulator/index.html",
-  "./simulator/hand.glb",
-  "./simulator/3.jpg",
-  "./simulator/og.jpg",
-  "./simulator/twitter.jpg"
+  "./simulator/main.js",
+  "./simulator/style.css",
+  "./simulator/public/hand.glb",
+  "./simulator/public/3.jpg",
+  "./simulator/public/og.jpg",
+  "./simulator/public/twitter.jpg",
+  "./simulator/assets/0.png",
+  "./simulator/assets/01.png",
+  "./simulator/assets/2.png",
+  "./simulator/assets/3.png",
+  "./simulator/assets/4.png",
+  "./simulator/assets/5.png"
 ];
 
 /* =========================================================
@@ -61,6 +72,7 @@ const APP_SHELL = [
   "./assets/icons/favicon-32.png",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
+  "./assets/icons/icon-512.ico",
   "./assets/icons/icon-maskable-512.png",
 
   // Project Images
@@ -84,6 +96,7 @@ const APP_SHELL = [
   "./assets/images/5x-2.2-inch-flex-sensors-electronic-glove.jpg",
   "./assets/images/jumper-wires-connection-set (1).jpg",
   "./assets/images/jumper-wires-connection-set (2).jpg",
+  "./assets/images/2x16-lcd-display-mavi-353c.jpg",
 
   // Wiring & Circuit Designs
   "./assets/images/flex-sensor-arduino-wiring.jpg",
@@ -107,6 +120,7 @@ const APP_SHELL = [
 
   // Firmware
   "./firmware/MARO_Smart_Sign_Glove.ino",
+  "./firmware/MARO_Smart_Sign_Glove.obj",
 
   // Hardware
   "./hardware/جدول_التوصيلات.md",
@@ -318,6 +332,9 @@ async function tryCacheSimulatorOnce() {
 
 /* =========================================================
    INSTALL
+   1) الجذر الإلزامي (فشله = فشل التثبيت)
+   2) المحاكي (اختياري — فشله لا يؤثر)
+   3) الملفات الإضافية (اختيارية)
    ========================================================= */
 
 self.addEventListener("install", event => {
@@ -347,7 +364,7 @@ self.addEventListener("install", event => {
         throw error;
       }
 
-      /* ---------- 2) المحاكي (اختياري) ---------- */
+      /* ---------- 2) المحاكي (اختياري بالكامل) ---------- */
       try {
         const simulatorResults = await Promise.allSettled(
           SIMULATOR_FILES.map(async path => {
@@ -431,7 +448,7 @@ self.addEventListener("install", event => {
 
 /* =========================================================
    ACTIVATE
-   - حذف كل الكاشات القديمة تمامًا (بما فيها اليتيمة)
+   - حذف كل الكاشات القديمة تمامًا
    - claim + إبلاغ الصفحات + إعادة تحميل تلقائي
    ========================================================= */
 
@@ -469,13 +486,12 @@ self.addEventListener("activate", event => {
           version: CACHE_VERSION
         });
 
-        // إعادة تحميل تلقائية لضمان النسخة الجديدة
         try {
           if ("navigate" in client) {
             await client.navigate(client.url).catch(() => {});
           }
         } catch {
-          // تجاهل — بعض البيئات لا تدعم navigate
+          // تجاهل
         }
       }
 
