@@ -3,17 +3,16 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    Advanced Offline Service Worker
-   Version: V1.4.9
-   - Root "/" ALWAYS available offline (fixes refresh offline)
-   - Root site works fully offline
+   Version: V1.5.0
+   - REMOVED: offline.html (not needed anymore)
+   - Root "/" ALWAYS available offline
    - Simulator failure NEVER affects the root site
-   - Isolated non-blocking simulator retry
-   - FULLY AUTOMATIC updates (no user action)
+   - FULLY AUTOMATIC updates
    - Complete removal of old caches
    ========================================================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.4.9";
+const CACHE_VERSION = "MARO-V1.5.0";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -21,14 +20,12 @@ const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
 const MAX_RUNTIME_ITEMS = 250;
 
 /* =========================================================
-   REQUIRED FILES (ROOT ONLY)
-   "./" مضاف لضمان عمل Refresh offline
+   REQUIRED FILES (ROOT ONLY) — بدون offline.html
    ========================================================= */
 
 const REQUIRED_FILES = [
-  "./",                     // ← الجذر إلزامي
+  "./",
   "./index.html",
-  "./offline.html",
   "./manifest.webmanifest",
 
   "./assets/css/style.css",
@@ -221,7 +218,7 @@ async function trimRuntimeCache() {
 }
 
 /* =========================================================
-   FIND CACHED HTML (with ignoreSearch — like Hadeed Ezz)
+   FIND CACHED HTML (بدون offline.html)
    ========================================================= */
 
 async function findCachedHtml(request) {
@@ -246,16 +243,11 @@ async function findCachedHtml(request) {
   const rootNoSlashCached = await caches.match(rootNoSlash, IGNORE);
   if (rootNoSlashCached) return rootNoSlashCached;
 
-  // 5) offline.html
-  const offlineURL = new URL("offline.html", self.location.href);
-  const offlineCached = await caches.match(offlineURL.href, IGNORE);
-  if (offlineCached) return offlineCached;
-
   return null;
 }
 
 /* =========================================================
-   SIMULATOR OFFLINE FALLBACK PAGE
+   SIMULATOR OFFLINE FALLBACK PAGE (مدمجة)
    ========================================================= */
 
 function simulatorOfflineResponse() {
