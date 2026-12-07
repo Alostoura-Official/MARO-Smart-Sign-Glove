@@ -41,7 +41,7 @@ const TRANSLATIONS = {
     'tab-hand':      'اليد 🤟',
     'tab-colors':    'الألوان 🎨',
     'folder-clench': 'قبض الأصابع',
-    'folder-spread': 'فتح الأصابع (قيد التطوير)',
+    'folder-spread': 'فتح الأصابع',
     'lbl-bg':        'الخلفية',
     'lbl-hand':      'اليد',
     'lbl-shirt':     'القميص',
