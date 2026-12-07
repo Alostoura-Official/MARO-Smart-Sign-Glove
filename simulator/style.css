@@ -263,7 +263,7 @@ footer a {
   border-bottom: 1px solid #fff;
   transition: all 0.2s;
 }
-footer a:hover { color: #10b981; border-color: #FF0000; }
+footer a:hover { color: #10b981; border-color: #10b981; }
 
 /* ============================================================
    ألوان الأزرار
