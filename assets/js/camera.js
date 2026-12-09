@@ -465,7 +465,7 @@ function speak(text) {
 
   const doSpeak = () => {
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'ar-EG';
+    utterance.lang = 'ar-SA';
 
     if (gender === 'female') {
       utterance.pitch = 1.4;
