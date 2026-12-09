@@ -11,7 +11,7 @@ const placeholder = document.getElementById('videoPlaceholder');
 const trainBtn = document.getElementById('trainBtn');
 const trainingPanel = document.getElementById('trainingPanel');
 const startCameraBtn = document.getElementById('startCameraBtn');
-const stopCameraBtn = document.getElementById('stopCameraBtn');   // ← جديد
+const stopCameraBtn = document.getElementById('stopCameraBtn');
 const clearAllBtn = document.getElementById('clearAllBtn');
 const gestureNameInput = document.getElementById('gestureName');
 
@@ -24,8 +24,8 @@ let isTrainingMode = false;
 let trainingSamples = [];
 let trainingName = '';
 let currentFingerAngles = [];
-let cameraStream = null;   // ← جديد: للاحتفاظ بالبث لإيقافه لاحقاً
-let isProcessing = false;  // ← جديد: للتحكم في حلقة المعالجة
+let cameraStream = null;
+let isProcessing = false;
 
 
 function loadTrainedGestures() {
@@ -105,7 +105,7 @@ async function startCamera() {
   }
 }
 
-// --- إغلاق الكاميرا (جديد) ---
+// --- إغلاق الكاميرا ---
 function stopCamera() {
   // 1) إيقاف كل مسارات البث فعلياً (يطفئ مؤشر الكاميرا)
   if (cameraStream) {
@@ -148,7 +148,7 @@ window.stopCamera = stopCamera;
 
 // --- حلقة معالجة الفيديو ---
 function processFrame() {
-  if (!isProcessing) return;   // ← يوقف الحلقة عند إغلاق الكاميرا
+  if (!isProcessing) return;
 
   if (!handLandmarker || video.readyState < 2) {
     requestAnimationFrame(processFrame);
@@ -465,7 +465,7 @@ function speak(text) {
 
   const doSpeak = () => {
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'ar-SA';
+    utterance.lang = 'ar-EG';
 
     if (gender === 'female') {
       utterance.pitch = 1.4;
