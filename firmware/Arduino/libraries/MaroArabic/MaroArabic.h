@@ -1,6 +1,6 @@
 /* ============================================================
  *  MaroArabic - مكتبة عرض النص العربي على شاشات LCD
- *  الإصدار: 1.0
+ *  الإصدار: 1.1.0
  * ============================================================ */
 
 #ifndef MARO_ARABIC_H
@@ -222,7 +222,7 @@
  *  القسم 10: إعدادات المكتبة
  * ============================================================ */
 #ifndef MARO_ARABIC_MAX_CUSTOM_CHARS
-#define MARO_ARABIC_MAX_CUSTOM_CHARS 15
+#define MARO_ARABIC_MAX_CUSTOM_CHARS 8
 #endif
 
 #ifndef MARO_ARABIC_USE_LIGATURES
@@ -484,14 +484,15 @@ private:
         };
 
         uint8_t outputIndex = 0, ligature;
-        for (uint8_t i = 0; input[i] != '\0' && outputIndex < this->lcd_cols * this->lcd_rows; ++i) {
+        const uint16_t maxChars = (uint16_t)this->lcd_cols * this->lcd_rows;
+        for (uint16_t i = 0; i < input.length() && outputIndex < maxChars; ++i) {
             uint8_t result = mapAlreadyDefinedUTFToCode(input[i]);
             if (result != CODE_TERMINATION) { this->arabic_text[outputIndex++] = result; continue; }
             for (uint8_t j = 0; j < sizeof(charToCode) / sizeof(charToCode[0]); ++j) {
                 if (input[i] == charToCode[j].letter) {
-                    if (i >= 1 && useLigatures) {
-                        ligature = checkForLigature(arabic_text[outputIndex-1], charToCode[j].code, 3);
-                        if (ligature != CODE_TERMINATION) { arabic_text[outputIndex-1] = ligature; break; }
+                    if (outputIndex > 0 && useLigatures) {
+                        ligature = checkForLigature(arabic_text[outputIndex - 1], charToCode[j].code, 3);
+                        if (ligature != CODE_TERMINATION) { arabic_text[outputIndex - 1] = ligature; break; }
                     }
                     this->arabic_text[outputIndex++] = charToCode[j].code;
                     break;
@@ -503,24 +504,57 @@ private:
 
     /* تحويل نص UTF-8 عربي إلى أكواد داخلية */
     void arabicStrToByteArray(String str, bool useLigatures) {
-        uint8_t i, j, current_prefix, current_byte, current_byte_code, current_prefix_code, ligature, next;
-        for (i = 0, j = 0; i < str.length() && j < this->lcd_cols * this->lcd_rows; i++) {
-            current_prefix = (uint8_t) str[i];
-            current_byte = (uint8_t) str[i+1];
-            if (IS_ARABIC_PREFIX(current_prefix)) {
-                i++;
-                current_byte_code = mapArabicUTFToCode(current_byte);
-                if (j >= 1 && useLigatures) {
-                    next = (i + 2 < str.length()) ? mapArabicUTFToCode(str[i+2]) : CODE_TERMINATION;
-                    ligature = checkForLigature(arabic_text[j-1], current_byte_code, next);
-                    if (ligature != CODE_TERMINATION) { arabic_text[j-1] = ligature; continue; }
+        uint8_t outputIndex = 0;
+        const uint8_t maxChars = this->lcd_cols * this->lcd_rows;
+
+        for (uint16_t i = 0; i < str.length() && outputIndex < maxChars; i++) {
+            uint8_t currentByte = (uint8_t)str[i];
+
+            /* الحروف العربية في UTF-8 تتكون من بايت بادئة وبايت للحرف */
+            if (IS_ARABIC_PREFIX(currentByte)) {
+                if (i + 1 >= str.length()) {
+                    break; // تجاهل البادئة غير المكتملة في نهاية النص
                 }
-                arabic_text[j++] = current_byte_code;
+
+                uint8_t letterByte = (uint8_t)str[++i];
+                uint8_t letterCode = mapArabicUTFToCode(letterByte);
+
+                if (letterCode == CODE_TERMINATION) {
+                    continue; // تخطي أي بايت غير معروف
+                }
+
+                if (useLigatures && outputIndex > 0) {
+                    uint8_t nextCode = CODE_TERMINATION;
+
+                    if (i + 2 < str.length()) {
+                        uint8_t nextPrefix = (uint8_t)str[i + 1];
+                        if (IS_ARABIC_PREFIX(nextPrefix)) {
+                            nextCode = mapArabicUTFToCode((uint8_t)str[i + 2]);
+                        }
+                    }
+
+                    uint8_t ligature = checkForLigature(
+                        arabic_text[outputIndex - 1], letterCode, nextCode
+                    );
+
+                    if (ligature != CODE_TERMINATION) {
+                        arabic_text[outputIndex - 1] = ligature;
+                        continue;
+                    }
+                }
+
+                arabic_text[outputIndex++] = letterCode;
+                continue;
             }
-            current_prefix_code = mapArabicUTFToCode(current_prefix);
-            if (current_prefix_code != CODE_TERMINATION) arabic_text[j++] = current_prefix_code;
+
+            /* دعم المسافة وعلامات ASCII والأرقام داخل النص */
+            uint8_t symbolCode = mapAlreadyDefinedUTFToCode(currentByte);
+            if (symbolCode != CODE_TERMINATION) {
+                arabic_text[outputIndex++] = symbolCode;
+            }
         }
-        this->arabic_text_size = j;
+
+        this->arabic_text_size = outputIndex;
     }
 
     /* تحويل رمز UTF إلى كود داخلي (للرموز الجاهزة) */
@@ -556,28 +590,72 @@ private:
         return CODE_TERMINATION;
     }
 
-    /* إنشاء الحروف المخصصة وطباعتها */
+    /* إنشاء الحروف المخصصة وطباعتها
+     * شاشة HD44780 تحتفظ بثمانية رموز مخصصة فقط (CGRAM 0..7).
+     */
     void createAndPrintCustomChars() {
-        uint8_t bitmap[15];
+        uint8_t bitmap[8];
         uint8_t letterIndexToBitmap[this->lcd_cols * this->lcd_rows];
-        bool found_duplicate = false;
+        bool found_duplicate;
+        uint8_t num_created_chars = 0;
 
-        for (uint8_t ptr = 0, num_created_chars = 0; ptr < this->arabic_text_size; ptr++) {
-            if (printAlreadyDefined(this->arabic_text[ptr])) continue;
+        for (uint8_t i = 0; i < this->arabic_text_size; i++) {
+            letterIndexToBitmap[i] = 255; // قيمة تعني أن الحرف لم يحصل على خانة
+        }
+
+        for (uint8_t ptr = 0; ptr < this->arabic_text_size; ptr++) {
+            if (printAlreadyDefined(this->arabic_text[ptr])) {
+                continue;
+            }
+
             found_duplicate = false;
-            for (uint8_t j = 0; j < this->arabic_text_size && j < ptr; j++) {
-                if (this->arabic_text[ptr] == this->arabic_text[j] && this->arabic_text_form[ptr] == this->arabic_text_form[j]) {
-                    writeChar(letterIndexToBitmap[j]);
+
+            /* إعادة استخدام الرمز المخصص إذا تكرر الحرف بنفس الشكل */
+            for (uint8_t j = 0; j < ptr; j++) {
+                if (this->arabic_text[ptr] == this->arabic_text[j] &&
+                    this->arabic_text_form[ptr] == this->arabic_text_form[j]) {
+                    if (letterIndexToBitmap[j] < 8) {
+                        writeChar(letterIndexToBitmap[j]);
+                    } else {
+                        writeChar((uint8_t)'?');
+                    }
                     found_duplicate = true;
                     break;
                 }
             }
-            if (found_duplicate) continue;
-            if (num_created_chars >= MARO_ARABIC_MAX_CUSTOM_CHARS) break;
-            memcpy_P(bitmap, arabicBitmap[pgm_read_byte(&arabicLetterToIndexMap[this->arabic_text[ptr]]) + this->arabic_text_form[ptr]], 15);
+
+            if (found_duplicate) {
+                continue;
+            }
+
+            /* لا يمكن تجاوز ثمانية رموز مخصصة في شاشة LCD */
+            if (num_created_chars >= MARO_ARABIC_MAX_CUSTOM_CHARS ||
+                num_created_chars >= 8) {
+                writeChar((uint8_t)'?');
+                continue;
+            }
+
+            uint8_t letterCode = this->arabic_text[ptr];
+            if (letterCode > CODE_ALEF_LAM) {
+                writeChar((uint8_t)'?');
+                continue;
+            }
+
+            uint8_t bitmapIndex =
+                pgm_read_byte(&arabicLetterToIndexMap[letterCode]) +
+                this->arabic_text_form[ptr];
+
+            if (bitmapIndex >= 126) {
+                writeChar((uint8_t)'?');
+                continue;
+            }
+
+            /* كل صورة حرف تتكون من 8 صفوف، وليس 15 بايت */
+            memcpy_P(bitmap, arabicBitmap[bitmapIndex], sizeof(bitmap));
             createChar(num_created_chars, bitmap);
             writeChar(num_created_chars);
-            letterIndexToBitmap[ptr] = num_created_chars++;
+            letterIndexToBitmap[ptr] = num_created_chars;
+            num_created_chars++;
         }
     }
 
@@ -639,15 +717,33 @@ public:
         arabic_text_form = new uint8_t[16 * 2];
     }
 
+    /* تحرير الذاكرة المحجوزة ديناميكياً */
+    ~MaroArabic() {
+        delete[] arabic_text;
+        delete[] arabic_text_form;
+    }
+
+    /* منع النسخ السطحي للمؤشرات الديناميكية */
+    MaroArabic(const MaroArabic&) = delete;
+    MaroArabic& operator=(const MaroArabic&) = delete;
+
     /* تهيئة الشاشة */
     void begin(uint8_t cols, uint8_t rows) {
+        if (cols == 0 || rows == 0) {
+            return;
+        }
+
         LiquidCrystal::begin(cols, rows);
         lcd_cols = cols;
         lcd_rows = rows;
+        cursor_position = 0;
+
         delete[] arabic_text;
         delete[] arabic_text_form;
-        arabic_text = new uint8_t[cols * rows];
-        arabic_text_form = new uint8_t[cols * rows];
+
+        uint16_t bufferSize = (uint16_t)cols * rows;
+        arabic_text = new uint8_t[bufferSize];
+        arabic_text_form = new uint8_t[bufferSize];
     }
 
     /* تحريك المؤشر إلى موضع عربي (x من اليمين) */
