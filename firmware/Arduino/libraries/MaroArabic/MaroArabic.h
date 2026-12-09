@@ -1,9 +1,18 @@
+/* ============================================================
+ *  MaroArabic - مكتبة عرض النص العربي على شاشات LCD
+ *  الإصدار: 1.0
+ * ============================================================ */
+
 #ifndef MARO_ARABIC_H
 #define MARO_ARABIC_H
 
 #include <Arduino.h>
 #include <LiquidCrystal.h>
+#include <stdint.h>
 
+/* ============================================================
+ *  القسم 1: رموز ASCII اللاتينية (بايت واحد)
+ * ============================================================ */
 #define UTF_SPACE                 32
 #define UTF_EXCLAMATION_MARK      33
 #define UTF_DOUBLE_QUOTE          34
@@ -49,46 +58,69 @@
 #define UTF_TILDE                 126
 #define UTF_DELETE                127
 
-#define UTF_ARABIC_PREFIX_1       216
-#define UTF_ARABIC_PREFIX_2       217
-#define UTF_ALEF                  167
-#define UTF_BAA                   168
-#define UTF_TAA                   170
-#define UTF_THAA                  171
-#define UTF_JEEM                  172
-#define UTF_7AA                   173
-#define UTF_KHAA                  174
-#define UTF_DAL                   175
-#define UTF_THAL                  176
-#define UTF_RAA                   177
-#define UTF_ZAIN                  178
-#define UTF_SEEN                  179
-#define UTF_SHEEN                 180
-#define UTF_SAAD                  181
-#define UTF_DAAD                  182
-#define UTF_6AA                   183
-#define UTF_DAA                   184
-#define UTF_AYN                   185
-#define UTF_GHAYN                 186
-#define UTF_FAA                   129
-#define UTF_QAF                   130
-#define UTF_KAF                   131
-#define UTF_LAM                   132
-#define UTF_MEEM                  133
-#define UTF_NOON                  134
-#define UTF_HAA                   135
-#define UTF_WAW                   136
-#define UTF_YAA                   138
-#define UTF_HAMZA                 161
-#define UTF_ALEF_MAMDODA          162
-#define UTF_HAMZA_ON_ALEF_MAQSORA 166
-#define UTF_HAMZA_ON_ALEF         163
-#define UTF_HAMZA_ON_WAW          164
-#define UTF_ALEF_MAQSORA          137
-#define UTF_KASHIDA               128
-#define UTF_TAA_MARBOTA           169
-#define UTF_HAMZA_UNDER_ALEF      165
+/* ============================================================
+ *  القسم 2: بادئات الحروف العربية في UTF-8
+ * ============================================================ */
+#define UTF_ARABIC_PREFIX_1       216   /* 0xD8 */
+#define UTF_ARABIC_PREFIX_2       217   /* 0xD9 */
 
+/* ============================================================
+ *  القسم 3: البايت الثاني للحروف العربية الأساسية (بادئة 0xD8)
+ * ============================================================ */
+#define UTF_ALEF                  167   /* ا */
+#define UTF_BAA                   168   /* ب */
+#define UTF_TAA                   170   /* ت */
+#define UTF_THAA                  171   /* ث */
+#define UTF_JEEM                  172   /* ج */
+#define UTF_7AA                   173   /* ح */
+#define UTF_KHAA                  174   /* خ */
+#define UTF_DAL                   175   /* د */
+#define UTF_THAL                  176   /* ذ */
+#define UTF_RAA                   177   /* ر */
+#define UTF_ZAIN                  178   /* ز */
+#define UTF_SEEN                  179   /* س */
+#define UTF_SHEEN                 180   /* ش */
+#define UTF_SAAD                  181   /* ص */
+#define UTF_DAAD                  182   /* ض */
+#define UTF_6AA                   183   /* ط */
+#define UTF_DAA                   184   /* ظ */
+#define UTF_AYN                   185   /* ع */
+#define UTF_GHAYN                 186   /* غ */
+
+/* ============================================================
+ *  القسم 4: البايت الثاني للحروف العربية (بادئة 0xD9)
+ * ============================================================ */
+#define UTF_FAA                   129   /* ف */
+#define UTF_QAF                   130   /* ق */
+#define UTF_KAF                   131   /* ك */
+#define UTF_LAM                   132   /* ل */
+#define UTF_MEEM                  133   /* م */
+#define UTF_NOON                  134   /* ن */
+#define UTF_HAA                   135   /* ه */
+#define UTF_WAW                   136   /* و */
+#define UTF_YAA                   138   /* ي */
+
+/* ============================================================
+ *  القسم 5: أشكال الهمزة (بادئة 0xD8)
+ * ============================================================ */
+#define UTF_HAMZA                 161   /* ء */
+#define UTF_HAMZA_ON_ALEF         163   /* أ */
+#define UTF_HAMZA_ON_WAW          164   /* ؤ */
+#define UTF_HAMZA_UNDER_ALEF      165   /* إ */
+#define UTF_HAMZA_ON_YAA          166   /* ئ */
+
+/* ============================================================
+ *  القسم 6: أشكال الألف والتاء المربوطة والكشيدة
+ * ============================================================ */
+#define UTF_ALEF_MAMDODA          162   /* آ */
+#define UTF_TAA_MARBOTA           169   /* ة */
+#define UTF_ALEF_MAQSORA          137   /* ى */
+#define UTF_KASHIDA               128   /* ـ */
+#define UTF_TATWEEL               UTF_KASHIDA
+
+/* ============================================================
+ *  القسم 7: الأكواد الداخلية للحروف العربية (0 - 38)
+ * ============================================================ */
 #define CODE_ALEF                  0
 #define CODE_BAA                   1
 #define CODE_TAA                   2
@@ -119,15 +151,19 @@
 #define CODE_YAA                   27
 #define CODE_HAMZA                 28
 #define CODE_ALEF_MAMDODA          29
-#define CODE_HAMZA_ON_ALEF_MAQSORA 30
+#define CODE_HAMZA_ON_YAA          30
 #define CODE_HAMZA_ON_ALEF         31
 #define CODE_HAMZA_ON_WAW          32
 #define CODE_ALEF_MAQSORA          33
 #define CODE_KASHIDA               34
 #define CODE_TAA_MARBOTA           35
 #define CODE_HAMZA_UNDER_ALEF      36
-#define CODE_LAM_ALEF              37
-#define CODE_ALEF_LAM              38
+#define CODE_LAM_ALEF              37   /* لا */
+#define CODE_ALEF_LAM              38   /* ال */
+
+/* ============================================================
+ *  القسم 8: الأكواد الداخلية للرموز اللاتينية (211 - 255)
+ * ============================================================ */
 #define CODE_TERMINATION           255
 #define CODE_SPACE                 254
 #define CODE_EXCLAMATION_MARK      253
@@ -174,17 +210,47 @@
 #define CODE_TILDE                 212
 #define CODE_DELETE                211
 
-#define FORM_ISOLATED 0
-#define FORM_FINAL    1
-#define FORM_INITIAL  2
-#define FORM_MEDIAL   3
+/* ============================================================
+ *  القسم 9: أشكال الحرف العربي
+ * ============================================================ */
+#define FORM_ISOLATED              0   /* منفصل */
+#define FORM_FINAL                 1   /* نهائي */
+#define FORM_INITIAL               2   /* ابتدائي */
+#define FORM_MEDIAL                3   /* وسطي */
 
+/* ============================================================
+ *  القسم 10: إعدادات المكتبة
+ * ============================================================ */
+#ifndef MARO_ARABIC_MAX_CUSTOM_CHARS
+#define MARO_ARABIC_MAX_CUSTOM_CHARS 15
+#endif
+
+#ifndef MARO_ARABIC_USE_LIGATURES
+#define MARO_ARABIC_USE_LIGATURES   1
+#endif
+
+/* ============================================================
+ *  القسم 11: ماكرو مساعدة
+ * ============================================================ */
+#define IS_ARABIC_PREFIX(b)  ((b) == UTF_ARABIC_PREFIX_1 || (b) == UTF_ARABIC_PREFIX_2)
+#define IS_ARABIC_LETTER(c)  ((c) <= 36)
+#define IS_LIGATURE(c)       ((c) == CODE_LAM_ALEF || (c) == CODE_ALEF_LAM)
+#define IS_SYMBOL_CODE(c)    ((c) >= 211 && (c) <= 254)
+
+/* ============================================================
+ *  جدول تحويل الحروف العربية إلى فهرس بداية صورها في البت ماب
+ *  كل حرف له 4 مواضع متتالية (منفصل، نهائي، ابتدائي، وسطي)
+ * ============================================================ */
 const uint8_t arabicLetterToIndexMap[39] PROGMEM = {
     0, 2, 6, 10, 14, 18, 22, 26, 28, 30, 32, 34, 38, 42, 46, 50,
     54, 58, 62, 66, 70, 74, 78, 82, 86, 90, 94, 96, 100, 101, 103,
     107, 109, 111, 115, 116, 118, 120, 122
 };
 
+/* ============================================================
+ *  صور الحروف العربية (126 شكلاً × 8 صفوف)
+ *  كل شكل = 8 بايتات، كل بايت صف من 8 بكسلات.
+ * ============================================================ */
 const uint8_t arabicBitmap[126][8] PROGMEM = {
     {B00100, B00100, B00100, B00100, B00100, B00100, B00000, B00000},
     {B00100, B00100, B00100, B00100, B00100, B00111, B00000, B00000},
@@ -314,33 +380,63 @@ const uint8_t arabicBitmap[126][8] PROGMEM = {
     {B01010, B01010, B01010, B01010, B01010, B11011, B00000, B00000}
 };
 
+/* ============================================================
+ *  جدول ربط الرموز الجاهزة (UTF إلى كود داخلي)
+ * ============================================================ */
 struct AlreadyDefinedChar { uint8_t utf; uint8_t code; };
 
 const AlreadyDefinedChar ALREADY_DEFINED_CHARS_MAPPING[] = {
-    {UTF_SPACE, CODE_SPACE}, {UTF_EXCLAMATION_MARK, CODE_EXCLAMATION_MARK},
-    {UTF_DOUBLE_QUOTE, CODE_DOUBLE_QUOTE}, {UTF_NUMBER_SIGN, CODE_NUMBER_SIGN},
-    {UTF_DOLLAR_SIGN, CODE_DOLLAR_SIGN}, {UTF_PERCENT_SIGN, CODE_PERCENT_SIGN},
-    {UTF_AMPERSAND, CODE_AMPERSAND}, {UTF_SINGLE_QUOTE, CODE_SINGLE_QUOTE},
-    {UTF_LEFT_PARENTHESIS, CODE_LEFT_PARENTHESIS}, {UTF_RIGHT_PARENTHESIS, CODE_RIGHT_PARENTHESIS},
-    {UTF_ASTERISK, CODE_ASTERISK}, {UTF_PLUS_SIGN, CODE_PLUS_SIGN},
-    {UTF_COMMA, CODE_COMMA}, {UTF_HYPHEN_MINUS, CODE_HYPHEN_MINUS},
-    {UTF_DOT, CODE_DOT}, {UTF_SLASH, CODE_SLASH},
-    {UTF_DIGIT_0, CODE_DIGIT_0}, {UTF_DIGIT_1, CODE_DIGIT_1},
-    {UTF_DIGIT_2, CODE_DIGIT_2}, {UTF_DIGIT_3, CODE_DIGIT_3},
-    {UTF_DIGIT_4, CODE_DIGIT_4}, {UTF_DIGIT_5, CODE_DIGIT_5},
-    {UTF_DIGIT_6, CODE_DIGIT_6}, {UTF_DIGIT_7, CODE_DIGIT_7},
-    {UTF_DIGIT_8, CODE_DIGIT_8}, {UTF_DIGIT_9, CODE_DIGIT_9},
-    {UTF_COLON, CODE_COLON}, {UTF_SEMICOLON, CODE_SEMICOLON},
-    {UTF_LESS_THAN_SIGN, CODE_LESS_THAN_SIGN}, {UTF_EQUAL_SIGN, CODE_EQUAL_SIGN},
-    {UTF_GREATER_THAN_SIGN, CODE_GREATER_THAN_SIGN}, {UTF_QUESTION_MARK, CODE_QUESTION_MARK},
-    {UTF_AT_SIGN, CODE_AT_SIGN}, {UTF_LEFT_SQUARE_BRACKET, CODE_LEFT_SQUARE_BRACKET},
-    {UTF_BACKSLASH, CODE_BACKSLASH}, {UTF_RIGHT_SQUARE_BRACKET, CODE_RIGHT_SQUARE_BRACKET},
-    {UTF_CIRCUMFLEX_ACCENT, CODE_CIRCUMFLEX_ACCENT}, {UTF_UNDERSCORE, CODE_UNDERSCORE},
-    {UTF_GRAVE_ACCENT, CODE_GRAVE_ACCENT}, {UTF_LEFT_CURLY_BRACKET, CODE_LEFT_CURLY_BRACKET},
-    {UTF_VERTICAL_BAR, CODE_VERTICAL_BAR}, {UTF_RIGHT_CURLY_BRACKET, CODE_RIGHT_CURLY_BRACKET},
-    {UTF_TILDE, CODE_TILDE}, {UTF_DELETE, CODE_DELETE},
+    {UTF_SPACE, CODE_SPACE},
+    {UTF_EXCLAMATION_MARK, CODE_EXCLAMATION_MARK},
+    {UTF_DOUBLE_QUOTE, CODE_DOUBLE_QUOTE},
+    {UTF_NUMBER_SIGN, CODE_NUMBER_SIGN},
+    {UTF_DOLLAR_SIGN, CODE_DOLLAR_SIGN},
+    {UTF_PERCENT_SIGN, CODE_PERCENT_SIGN},
+    {UTF_AMPERSAND, CODE_AMPERSAND},
+    {UTF_SINGLE_QUOTE, CODE_SINGLE_QUOTE},
+    {UTF_LEFT_PARENTHESIS, CODE_LEFT_PARENTHESIS},
+    {UTF_RIGHT_PARENTHESIS, CODE_RIGHT_PARENTHESIS},
+    {UTF_ASTERISK, CODE_ASTERISK},
+    {UTF_PLUS_SIGN, CODE_PLUS_SIGN},
+    {UTF_COMMA, CODE_COMMA},
+    {UTF_HYPHEN_MINUS, CODE_HYPHEN_MINUS},
+    {UTF_DOT, CODE_DOT},
+    {UTF_SLASH, CODE_SLASH},
+    {UTF_DIGIT_0, CODE_DIGIT_0},
+    {UTF_DIGIT_1, CODE_DIGIT_1},
+    {UTF_DIGIT_2, CODE_DIGIT_2},
+    {UTF_DIGIT_3, CODE_DIGIT_3},
+    {UTF_DIGIT_4, CODE_DIGIT_4},
+    {UTF_DIGIT_5, CODE_DIGIT_5},
+    {UTF_DIGIT_6, CODE_DIGIT_6},
+    {UTF_DIGIT_7, CODE_DIGIT_7},
+    {UTF_DIGIT_8, CODE_DIGIT_8},
+    {UTF_DIGIT_9, CODE_DIGIT_9},
+    {UTF_COLON, CODE_COLON},
+    {UTF_SEMICOLON, CODE_SEMICOLON},
+    {UTF_LESS_THAN_SIGN, CODE_LESS_THAN_SIGN},
+    {UTF_EQUAL_SIGN, CODE_EQUAL_SIGN},
+    {UTF_GREATER_THAN_SIGN, CODE_GREATER_THAN_SIGN},
+    {UTF_QUESTION_MARK, CODE_QUESTION_MARK},
+    {UTF_AT_SIGN, CODE_AT_SIGN},
+    {UTF_LEFT_SQUARE_BRACKET, CODE_LEFT_SQUARE_BRACKET},
+    {UTF_BACKSLASH, CODE_BACKSLASH},
+    {UTF_RIGHT_SQUARE_BRACKET, CODE_RIGHT_SQUARE_BRACKET},
+    {UTF_CIRCUMFLEX_ACCENT, CODE_CIRCUMFLEX_ACCENT},
+    {UTF_UNDERSCORE, CODE_UNDERSCORE},
+    {UTF_GRAVE_ACCENT, CODE_GRAVE_ACCENT},
+    {UTF_LEFT_CURLY_BRACKET, CODE_LEFT_CURLY_BRACKET},
+    {UTF_VERTICAL_BAR, CODE_VERTICAL_BAR},
+    {UTF_RIGHT_CURLY_BRACKET, CODE_RIGHT_CURLY_BRACKET},
+    {UTF_TILDE, CODE_TILDE},
+    {UTF_DELETE, CODE_DELETE},
 };
 
+/* ============================================================
+ *  جدول التراكيب (Ligatures)
+ *  right = الحرف الأول، left = الحرف التالي، ligature = الناتج
+ *  halting_next = شرط الإيقاف (CODE_TERMINATION = بلا شرط)
+ * ============================================================ */
 struct LigatureDef { uint8_t right; uint8_t left; uint8_t ligature; uint8_t halting_next; };
 
 const LigatureDef ligatures[] = {
@@ -348,6 +444,9 @@ const LigatureDef ligatures[] = {
     {CODE_ALEF, CODE_LAM, CODE_ALEF_LAM, CODE_ALEF},
 };
 
+/* ============================================================
+ *  الكلاس الرئيسي
+ * ============================================================ */
 class MaroArabic : public LiquidCrystal {
 private:
     uint8_t lcd_cols;
@@ -357,6 +456,7 @@ private:
     uint8_t *arabic_text_form;
     uint8_t arabic_text_size;
 
+    /* فحص وجود تركيبة بين حرفين */
     uint8_t checkForLigature(uint8_t right, uint8_t left, uint8_t next) {
         const uint8_t ligaturesCount = sizeof(ligatures) / sizeof(ligatures[0]);
         for (uint8_t i = 0; i < ligaturesCount; i++) {
@@ -368,6 +468,7 @@ private:
         return CODE_TERMINATION;
     }
 
+    /* تحويل نص لاتيني مُعرّب إلى أكواد داخلية */
     void romanizedArabicStrToByteArray(String input, bool useLigatures) {
         const struct { char letter; uint8_t code; } charToCode[] = {
             {'a', CODE_ALEF}, {'b', CODE_BAA}, {'t', CODE_TAA}, {'T', CODE_THAA},
@@ -377,7 +478,7 @@ private:
             {'p', CODE_DAA}, {'A', CODE_AYN}, {'G', CODE_GHAYN}, {'f', CODE_FAA},
             {'q', CODE_QAF}, {'k', CODE_KAF}, {'l', CODE_LAM}, {'m', CODE_MEEM},
             {'n', CODE_NOON}, {'h', CODE_HAA}, {'w', CODE_WAW}, {'e', CODE_YAA},
-            {'c', CODE_HAMZA}, {'W', CODE_ALEF_MAMDODA}, {'u', CODE_HAMZA_ON_ALEF_MAQSORA},
+            {'c', CODE_HAMZA}, {'W', CODE_ALEF_MAMDODA}, {'u', CODE_HAMZA_ON_YAA},
             {'U', CODE_HAMZA_ON_ALEF}, {'O', CODE_HAMZA_ON_WAW}, {'Y', CODE_ALEF_MAQSORA},
             {'M', CODE_KASHIDA}, {'o', CODE_TAA_MARBOTA}, {'i', CODE_HAMZA_UNDER_ALEF},
         };
@@ -400,12 +501,13 @@ private:
         this->arabic_text_size = outputIndex;
     }
 
+    /* تحويل نص UTF-8 عربي إلى أكواد داخلية */
     void arabicStrToByteArray(String str, bool useLigatures) {
         uint8_t i, j, current_prefix, current_byte, current_byte_code, current_prefix_code, ligature, next;
         for (i = 0, j = 0; i < str.length() && j < this->lcd_cols * this->lcd_rows; i++) {
             current_prefix = (uint8_t) str[i];
             current_byte = (uint8_t) str[i+1];
-            if (current_prefix == UTF_ARABIC_PREFIX_1 || current_prefix == UTF_ARABIC_PREFIX_2) {
+            if (IS_ARABIC_PREFIX(current_prefix)) {
                 i++;
                 current_byte_code = mapArabicUTFToCode(current_byte);
                 if (j >= 1 && useLigatures) {
@@ -421,6 +523,7 @@ private:
         this->arabic_text_size = j;
     }
 
+    /* تحويل رمز UTF إلى كود داخلي (للرموز الجاهزة) */
     uint8_t mapAlreadyDefinedUTFToCode(uint8_t utf) {
         const uint8_t length = sizeof(ALREADY_DEFINED_CHARS_MAPPING) / sizeof(ALREADY_DEFINED_CHARS_MAPPING[0]);
         for (uint8_t i = 0; i < length; i++)
@@ -428,6 +531,7 @@ private:
         return CODE_TERMINATION;
     }
 
+    /* تحويل كود داخلي إلى رمز UTF (للرموز الجاهزة) */
     uint8_t mapAlreadyDefinedCodeToUTF(uint8_t code) {
         const uint8_t length = sizeof(ALREADY_DEFINED_CHARS_MAPPING) / sizeof(ALREADY_DEFINED_CHARS_MAPPING[0]);
         for (uint8_t i = 0; i < length; i++)
@@ -435,6 +539,7 @@ private:
         return CODE_TERMINATION;
     }
 
+    /* تحويل بايت عربي إلى كود داخلي */
     uint8_t mapArabicUTFToCode(uint8_t utf) {
         uint8_t result = mapAlreadyDefinedUTFToCode(utf);
         if (result != CODE_TERMINATION) return result;
@@ -443,7 +548,7 @@ private:
             UTF_THAL, UTF_RAA, UTF_ZAIN, UTF_SEEN, UTF_SHEEN, UTF_SAAD, UTF_DAAD, UTF_6AA,
             UTF_DAA, UTF_AYN, UTF_GHAYN, UTF_FAA, UTF_QAF, UTF_KAF, UTF_LAM, UTF_MEEM,
             UTF_NOON, UTF_HAA, UTF_WAW, UTF_YAA, UTF_HAMZA, UTF_ALEF_MAMDODA,
-            UTF_HAMZA_ON_ALEF_MAQSORA, UTF_HAMZA_ON_ALEF, UTF_HAMZA_ON_WAW,
+            UTF_HAMZA_ON_YAA, UTF_HAMZA_ON_ALEF, UTF_HAMZA_ON_WAW,
             UTF_ALEF_MAQSORA, UTF_KASHIDA, UTF_TAA_MARBOTA, UTF_HAMZA_UNDER_ALEF
         };
         const uint8_t size = sizeof(numbers) / sizeof(numbers[0]);
@@ -451,6 +556,7 @@ private:
         return CODE_TERMINATION;
     }
 
+    /* إنشاء الحروف المخصصة وطباعتها */
     void createAndPrintCustomChars() {
         uint8_t bitmap[15];
         uint8_t letterIndexToBitmap[this->lcd_cols * this->lcd_rows];
@@ -467,7 +573,7 @@ private:
                 }
             }
             if (found_duplicate) continue;
-            if (num_created_chars >= 15) break;
+            if (num_created_chars >= MARO_ARABIC_MAX_CUSTOM_CHARS) break;
             memcpy_P(bitmap, arabicBitmap[pgm_read_byte(&arabicLetterToIndexMap[this->arabic_text[ptr]]) + this->arabic_text_form[ptr]], 15);
             createChar(num_created_chars, bitmap);
             writeChar(num_created_chars);
@@ -475,6 +581,7 @@ private:
         }
     }
 
+    /* طباعة رمز جاهز إن وُجد */
     bool printAlreadyDefined(uint8_t character) {
         uint8_t result = mapAlreadyDefinedCodeToUTF(character);
         if (result == CODE_TERMINATION) return false;
@@ -482,6 +589,7 @@ private:
         return true;
     }
 
+    /* كتابة حرف على الشاشة */
     void writeChar(uint8_t character, bool alreadyDefinedstringToPrint = false) {
         setCursorArabic(cursor_position % lcd_cols, cursor_position / lcd_cols);
         if (alreadyDefinedstringToPrint) print((char)character);
@@ -489,6 +597,7 @@ private:
         moveCursorToLeft();
     }
 
+    /* تحديد شكل كل حرف حسب اتصاله بجيرانه */
     void getLettersForm() {
         uint8_t next, isConnectedFromBehind, isConnectedFromAhead, previous = CODE_TERMINATION;
         for (uint8_t i = 0; i < this->arabic_text_size; i++) {
@@ -503,15 +612,17 @@ private:
         }
     }
 
+    /* هل الحرف يتصل بما بعده؟ */
     bool canConnectToNext(uint8_t c) {
         if (c == CODE_BAA || c == CODE_TAA || c == CODE_THAA || c == CODE_JEEM || c == CODE_7AA || c == CODE_KHAA ||
             c == CODE_SEEN || c == CODE_SHEEN || c == CODE_SAAD || c == CODE_DAAD || c == CODE_6AA || c == CODE_DAA ||
             c == CODE_AYN || c == CODE_GHAYN || c == CODE_FAA || c == CODE_QAF || c == CODE_KAF || c == CODE_LAM ||
             c == CODE_MEEM || c == CODE_NOON || c == CODE_HAA || c == CODE_KASHIDA || c == CODE_YAA ||
-            c == CODE_HAMZA_ON_ALEF_MAQSORA || c == CODE_ALEF_MAQSORA || c == CODE_ALEF_LAM) return true;
+            c == CODE_HAMZA_ON_YAA || c == CODE_ALEF_MAQSORA || c == CODE_ALEF_LAM) return true;
         return false;
     }
 
+    /* هل الحرف يتصل بما قبله؟ */
     bool canConnectToPrevious(uint8_t c) {
         if (canConnectToNext(c) || c == CODE_ALEF || c == CODE_DAL || c == CODE_THAL || c == CODE_RAA ||
             c == CODE_ZAIN || c == CODE_WAW || c == CODE_ALEF_MAMDODA || c == CODE_HAMZA_ON_ALEF ||
@@ -520,6 +631,7 @@ private:
     }
 
 public:
+    /* الباني */
     MaroArabic(uint8_t rs, uint8_t enable, uint8_t d0, uint8_t d1, uint8_t d2, uint8_t d3)
         : LiquidCrystal(rs, enable, d0, d1, d2, d3),
           lcd_cols(16), lcd_rows(2), cursor_position(0), arabic_text_size(0) {
@@ -527,6 +639,7 @@ public:
         arabic_text_form = new uint8_t[16 * 2];
     }
 
+    /* تهيئة الشاشة */
     void begin(uint8_t cols, uint8_t rows) {
         LiquidCrystal::begin(cols, rows);
         lcd_cols = cols;
@@ -537,16 +650,19 @@ public:
         arabic_text_form = new uint8_t[cols * rows];
     }
 
+    /* تحريك المؤشر إلى موضع عربي (x من اليمين) */
     void setCursorArabic(uint8_t x, uint8_t y) {
         LiquidCrystal::setCursor(lcd_cols - 1 - x, y);
         cursor_position = x + y * lcd_cols;
     }
 
+    /* تحريك المؤشر خطوة واحدة إلى اليسار */
     void moveCursorToLeft() {
         cursor_position = (cursor_position + 1) % (lcd_cols * lcd_rows);
     }
 
-    void printArabic(String text, bool isRomanized = false, bool useLigatures = true) {
+    /* الدالة الرئيسية: طباعة نص عربي */
+    void printArabic(String text, bool isRomanized = false, bool useLigatures = MARO_ARABIC_USE_LIGATURES) {
         if (isRomanized) romanizedArabicStrToByteArray(text, useLigatures);
         else arabicStrToByteArray(text, useLigatures);
         getLettersForm();
@@ -554,4 +670,4 @@ public:
     }
 };
 
-#endif
+#endif /* MARO_ARABIC_H */
