@@ -767,3 +767,193 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
 })
 
 applyLanguage(currentLang)
+
+// ============================================
+// 🗣️ نظام النطق (عربي مصري + إنجليزي)
+// ============================================
+
+// الكلمات المصرية المقابلة لكل زر
+const poseSpeechAR = {
+
+    'raised-hand':     'يد مرفوعة',
+    'raised-finger':   'إصبع مرفوع',
+    'rock-on':         'شارة الروك',
+    'peace':           'علامة السلام',
+    'hang-loose':      'شاكا',
+    'fu':              'إصبعان مرفوعان',
+    'vulcan-salute':   'تحية فولكان',
+    'thumbs-up':       'ممتاز',
+    'thumbs-down':     'سيئ',
+    'ok-sign':         'حسنا',
+
+    'pointing':        'إشارة',
+    'fist':            'قبضة',
+    'open-palm':       'كف مفتوح',
+    'call-me':         'اتصل بي',
+    'three-fingers':   'ثلاثة',
+    'i-love-you':      'أحبك',
+    'crossed-fingers': 'متقاطعة',
+    'pinch':           'قرصة',
+    'point-up':        'للأعلى',
+    'italian':         'إيطالية',
+    'finger-heart':    'قلب'
+
+};
+
+// الكلمات الإنجليزية المقابلة
+const poseSpeechEN = {
+
+    'i-love-you':      'I love you',
+    'peace':           'peace',
+    'thumbs-up':       'thumbs up',
+    'thumbs-down':     'thumbs down',
+    'fist':            'fist',
+    'open-palm':       'open palm',
+    'rock-on':         'rock on',
+    'ok-sign':         'okay',
+    'pointing':        'pointing',
+    'raised-hand':     'raised hand',
+    'raised-finger':   'raised finger',
+    'hang-loose':      'hang loose',
+    'fu':              'two fingers',
+    'vulcan-salute':   'vulcan salute',
+    'call-me':         'call me',
+    'three-fingers':   'three',
+    'crossed-fingers': 'crossed fingers',
+    'pinch':           'pinch',
+    'point-up':        'point up',
+    'italian':         'italian',
+    'finger-heart':    'finger heart'
+
+};
+
+let soundEnabled = true;
+let egyptVoice = null;
+let englishVoice = null;
+
+// ============ تحميل الأصوات ============
+function loadVoices() {
+  const voices = window.speechSynthesis.getVoices();
+
+  // صوت مصري، أو أي صوت عربي بديل
+  egyptVoice = voices.find(v => v.lang === 'ar-EG' || v.lang.startsWith('ar-EG'))
+            || voices.find(v => v.lang.startsWith('ar'))
+            || null;
+
+  // صوت إنجليزي
+  englishVoice = voices.find(v => v.lang === 'en-US' || v.lang.startsWith('en-US'))
+              || voices.find(v => v.lang.startsWith('en'))
+              || null;
+
+  if (egyptVoice) {
+    console.log('✅ صوت عربي:', egyptVoice.name, '|', egyptVoice.lang);
+  } else {
+    console.warn('⚠️ لا يوجد صوت عربي مثبت على الجهاز');
+  }
+
+  if (englishVoice) {
+    console.log('✅ صوت إنجليزي:', englishVoice.name, '|', englishVoice.lang);
+  } else {
+    console.warn('⚠️ لا يوجد صوت إنجليزي مثبت');
+  }
+}
+
+// Chrome يحمّل الأصوات بشكل غير متزامن
+if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+loadVoices();
+
+// ============ دالة النطق ============
+function speak(text, lang) {
+  if (!soundEnabled || !text) return;
+
+  // إيقاف أي نطق سابق لتجنب التداخل
+  window.speechSynthesis.cancel();
+
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 1.0;
+  utter.pitch = 1.0;
+  utter.volume = 1.0;
+
+  if (lang === 'en') {
+    utter.lang = 'en-US';
+    if (englishVoice) utter.voice = englishVoice;
+  } else {
+    utter.lang = 'ar-EG';
+    if (egyptVoice) utter.voice = egyptVoice;
+  }
+
+  utter.onerror = (e) => {
+    console.warn('فشل النطق:', e.error);
+  };
+
+  window.speechSynthesis.speak(utter);
+}
+
+// ============ اكتشاف اللغة الحالية ============
+function isEnglishMode() {
+  // نتحقق من أكثر من مصدر لضمان الدقة
+  return document.documentElement.lang === 'en'
+      || document.body.classList.contains('lang-en')
+      || document.body.classList.contains('en')
+      || document.documentElement.dir === 'ltr';
+}
+
+// ============ معالجة الضغط على زر ============
+function handlePoseClick(e) {
+  const btn = e.currentTarget;
+  if (!btn || !btn.id) return;
+
+  if (isEnglishMode()) {
+    speak(poseSpeechEN[btn.id], 'en');
+  } else {
+    speak(poseSpeechAR[btn.id], 'ar');
+  }
+}
+
+// ============ ربط الأزرار (مع منع التكرار) ============
+function bindPoseButtons() {
+  document.querySelectorAll('.poses button').forEach(btn => {
+    // إزالة المستمع القديم إن وُجد (لتجنب التكرار)
+    btn.removeEventListener('click', handlePoseClick);
+    btn.addEventListener('click', handlePoseClick);
+  });
+}
+
+// الربط الأولي
+bindPoseButtons();
+
+// ============ إعادة الربط تلقائياً عند تغيير DOM ============
+// (مفيد إذا كان تبديل اللغة يعيد بناء الأزرار)
+const poseObserver = new MutationObserver(() => {
+  bindPoseButtons();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const posesEl = document.querySelector('.poses');
+  if (posesEl) {
+    poseObserver.observe(posesEl, { childList: true, subtree: true });
+  }
+});
+
+// لو الصفحة محمّلة بالفعل
+if (document.readyState !== 'loading') {
+  const posesEl = document.querySelector('.poses');
+  if (posesEl) {
+    poseObserver.observe(posesEl, { childList: true, subtree: true });
+  }
+}
+
+// ============ زر كتم الصوت ============
+document.getElementById('sound-toggle')?.addEventListener('click', (e) => {
+  soundEnabled = !soundEnabled;
+  if (!soundEnabled) window.speechSynthesis.cancel();
+
+  // دعم اللغتين في نص الزر
+  if (isEnglishMode()) {
+    e.target.textContent = soundEnabled ? '🔊 Sound' : '🔇 Muted';
+  } else {
+    e.target.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+  }
+});
