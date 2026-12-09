@@ -355,11 +355,22 @@ footer a:hover { color: #10b981; border-color: #10b981; }
   }
 
   .topbar-right {
-    flex: 0 0 auto;
-    width: auto;
-    justify-content: flex-end;
-    flex-wrap: nowrap; /* الأزرار في صف واحد */
-    gap: 0.25rem;
+    flex: 1 1 auto;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: .25rem;
+  }
+
+  /* تصغير الأزرار نفسها */
+  .topbar-right button,
+  .topbar-right .btn,
+  .topbar-right a {
+    padding: .25rem .1rem;   /* قلل الـ padding */
+    line-height: 1.2;
+    min-height: auto;
   }
 
   .topbar-btn {
