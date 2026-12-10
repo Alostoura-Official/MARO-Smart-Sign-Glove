@@ -83,9 +83,9 @@
 <!-- ================================================================
     🏠 القسم 03 — الواجهة الرئيسية والتعريف بالمشروع
 ================================================================ -->
-<section class="hero" id="home">
+<section class="hero">
   <div class="hero-copy">
-    <span class="eyebrow"><i></i> مشروع ابتكار في الأنظمة المدمجة والبرمجيات</span>
+    <span class="eyebrow" id="home"><i></i> مشروع ابتكار في الأنظمة المدمجة والبرمجيات</span>
     <h1>كل إشارة تستحق<br><em>أن يسمع صوتها</em></h1>
     <p class="hero-lead">قفاز إلكتروني تجريبي يقرأ أوضاع أصابع اليد عبر خمسة حساسات انحناء ويعالج القراءات بـ Arduino UNO R3 ثم يعرض الكلمات بالعربية على شاشة LCD 16x2 باستخدام مكتبة MARO المخصصة.</p>
     <div class="hero-actions">
@@ -114,9 +114,9 @@
 <!-- ================================================================
     💡 القسم 04 — فكرة المشروع والمشكلة والحل
 ================================================================ -->
-<section class="section intro-grid" id="idea">
+<section class="section intro-grid">
   <div>
-    <span class="section-kicker">01 / الفكرة والمشكلة</span>
+    <span class="section-kicker" id="idea">01 / الفكرة والمشكلة</span>
     <h2>التواصل يجب أن يكون<br><em>أسهل للجميع</em></h2>
   </div>
   <div class="intro-text">
@@ -209,10 +209,10 @@
 <!-- ================================================================
     ⚙️ القسم 06 — آلية العمل والمعمارية
 ================================================================ -->
-<section class="section workflow-section" id="workflow">
+<section class="section workflow-section">
   <div class="section-heading">
     <div>
-      <span class="section-kicker">03 / كيف يعمل؟</span>
+      <span class="section-kicker" id="workflow">03 / كيف يعمل؟</span>
       <h2>من حركة الإصبع إلى النص العربي</h2>
     </div>
     <p>تسلسل مبسط لرحلة الإشارة داخل النظام.</p>
@@ -241,10 +241,10 @@
     💻 القسم 07 — مكتبة Arduino وملفات البرمجة
 ================================================================ -->
 <!-- =================== قسم مكتبة Arduino =================== -->
-<section class="section arduino-lib-section" id="arduino-lib">
+<section class="section arduino-lib-section">
   <div class="section-heading">
     <div>
-      <span class="section-kicker">03.5 / مكتبة Arduino</span>
+      <span class="section-kicker" id="arduino-lib">03.5 / مكتبة Arduino</span>
       <h2>كود المشروع والاختبارات</h2>
     </div>
     <p>مجلد <code>firmware/Arduino/</code> يحتوي على الكود الرئيسي الاختبارات ومكتبة MARO العربية.</p>
@@ -302,9 +302,9 @@
 <!-- ================================================================
     🔗 القسم 08 — اختبار الاتصال التسلسلي USB
 ================================================================ -->
-<section class="section demo-section" id="demo">
+<section class="section demo-section">
   <div class="section-heading">
-    <div><span class="section-kicker">04 / اختبار الاتصال الفعلي</span><h2>اتصل بالقفاز من المتصفح</h2></div>
+    <div><span class="section-kicker" id="demo">04 / اختبار الاتصال الفعلي</span><h2>اتصل بالقفاز من المتصفح</h2></div>
     <p>تجربة اختيارية عبر USB Serial لقراءة الرسائل التي يرسلها المتحكم (Arduino UNO R3 أو ESP32).</p>
   </div>
   <div class="demo-panel">
@@ -349,7 +349,7 @@
 <section class="section cv-section">
   <div class="section-heading">
     <div>
-      <span class="cv-badge"id="cv"><span class="cv-dot"></span> تعرف تلقائي بالكاميرا</span>
+      <span class="cv-badge" id="cv"><span class="cv-dot"></span> تعرف تلقائي بالكاميرا</span>
       <span class="section-kicker">04.5 / محاكاة بديلة بالكاميرا</span>
       <h2>تدريب وتعرف تلقائي <span>عبر الكاميرا</span></h2>
     </div>
@@ -413,10 +413,10 @@
 <!-- ================================================================
     🧠 القسم 10 — الاختبار التفاعلي
 ================================================================ -->
-<section class="section quiz-section" id="quiz">
+<section class="section quiz-section">
   <div class="section-heading">
     <div>
-      <span class="section-kicker">05 / التقييم التفاعلي</span>
+      <span class="section-kicker" id="quiz">05 / التقييم التفاعلي</span>
       <h2>اختبر فهمك للمشروع</h2>
     </div>
     <p>أجب عن الأسئلة ثم اعرف نتيجتك مع شرح الإجابات. <span id="quizBoardHint" style="color:var(--gold);font-weight:700;">(الأسئلة حسب اللوحة المختارة: Arduino UNO R3)</span></p>
@@ -435,9 +435,9 @@
 <!-- ================================================================
     🚀 القسم 11 — خطة التطوير والذكاء الاصطناعي
 ================================================================ -->
-<section class="section roadmap-section" id="roadmap">
+<section class="section roadmap-section">
   <div class="section-heading">
-    <div><span class="section-kicker">06 / ما بعد النموذج الأولي</span><h2>خطة التطوير المستقبلية</h2></div>
+    <div><span class="section-kicker" id="roadmap">06 / ما بعد النموذج الأولي</span><h2>خطة التطوير المستقبلية</h2></div>
     <p>التطوير العلمي يبدأ بالبيانات والاختبار ثم ينتقل تدريجياً إلى الذكاء الاصطناعي.</p>
   </div>
   <div class="roadmap">
@@ -480,9 +480,9 @@
 <!-- ================================================================
     📂 القسم 12 — ملفات المشروع والموارد
 ================================================================ -->
-<section class="section resources-section" id="resources">
+<section class="section resources-section">
   <div class="section-heading">
-    <div><span class="section-kicker">07 / ملفات التنفيذ</span><h2>المشروع مفتوح للتطوير</h2></div>
+    <div><span class="section-kicker" id="resources">07 / ملفات التنفيذ</span><h2>المشروع مفتوح للتطوير</h2></div>
     <p>يمكنك مراجعة الكود والوثائق الهندسية.</p>
   </div>
   <div class="resource-grid">
