@@ -2,7 +2,6 @@
 /* =========================================================
    MARO SMART SIGN GLOVE
    PWA — CONNECTION + AUTO UPDATE
-   Version: 2.1.1
 
    المسؤوليات:
    - متابعة حالة الاتصال
