@@ -7,10 +7,12 @@
    - متابعة حالة الاتصال
    - تسجيل Service Worker
    - فحص التحديث عند فتح الصفحة
+   - إظهار إشعار عند اكتشاف تحديث جديد
    - الفحص عند عودة الإنترنت
    - الفحص عند الرجوع إلى التبويب
    - الفحص الدوري كل ساعة
-   - إعادة التحميل عند تفعيل إصدار جديد فقط
+   - تفعيل الإصدار الجديد تلقائيا
+   - إعادة التحميل بعد التحديث فقط
 
    ملاحظة:
    إدارة زر تثبيت التطبيق تظل داخل app.js
@@ -30,13 +32,14 @@
   let refreshing = false;
   let updateCheckInProgress = false;
 
-  /*
-    نستخدم المتغير لمنع إعادة التحميل عند أول تثبيت
-    ويصبح true إذا كانت الصفحة تحت تحكم Service Worker بالفعل
-  */
   let hadController = false;
+  let updateNotificationShown = false;
+  let updateDetected = false;
+
+  let updateIntervalId = null;
 
   const UPDATE_INTERVAL = 60 * 60 * 1000;
+  const RELOAD_DELAY = 2500;
 
   /* ================= 3) CONNECTION STATUS ================ */
 
@@ -70,18 +73,23 @@
   /* =================== 4) UPDATE NOTIFICATION ============ */
 
   function showUpdateBanner() {
-    if (document.getElementById("swUpdateBanner")) return;
+    let banner = document.getElementById("swUpdateBanner");
 
-    const banner = document.createElement("div");
+    if (banner) return;
+
+    banner = document.createElement("div");
 
     banner.id = "swUpdateBanner";
     banner.setAttribute("role", "status");
     banner.setAttribute("aria-live", "polite");
 
     banner.innerHTML = `
-      🔄 <b>جاري تحديث MARO</b>
-      <br>
-      <small>سيتم إعادة تحميل الصفحة تلقائيا خلال لحظات</small>
+      <span style="font-size:20px">🔄</span>
+      <div>
+        <b>جاري تحديث MARO</b>
+        <br>
+        <small>يتم تجهيز الإصدار الجديد تلقائيا</small>
+      </div>
     `;
 
     banner.style.cssText = `
@@ -89,6 +97,10 @@
       top: 90px;
       left: 50%;
       transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
       width: max-content;
       max-width: calc(100% - 30px);
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
@@ -98,27 +110,44 @@
       font-family: 'Tajawal', sans-serif;
       font-size: 14px;
       line-height: 1.8;
-      text-align: center;
+      text-align: right;
       box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
       z-index: 300000;
+      direction: rtl;
     `;
 
     document.body.appendChild(banner);
   }
 
   function notifyUpdate() {
+    if (updateNotificationShown) return;
+
+    updateNotificationShown = true;
+
+    console.log("[MARO PWA] Showing update notification");
+
     if (typeof window.showToast === "function") {
       window.showToast(
-        "🔄 جاري تحديث الصفحة إلى إصدار MARO الجديد",
+        "🔄 جاري تحديث الصفحة إلى إصدار الجديد",
         "info",
-        2500
+        4000
       );
     } else {
       showUpdateBanner();
     }
   }
 
-  /* =================== 5) CHECK FOR UPDATES =============== */
+  /* =================== 5) HIDE NOTIFICATION =============== */
+
+  function hideUpdateNotification() {
+    const banner = document.getElementById("swUpdateBanner");
+
+    if (banner) {
+      banner.remove();
+    }
+  }
+
+  /* =================== 6) CHECK FOR UPDATES =============== */
 
   async function checkForUpdates() {
     if (!swRegistration) return;
@@ -139,6 +168,19 @@
 
       console.log("[MARO PWA] Update check completed");
 
+      /*
+        إذا كان هناك إصدار منتظر بالفعل
+        نعرض الإشعار ونفعله
+      */
+      if (
+        swRegistration.waiting &&
+        navigator.serviceWorker.controller
+      ) {
+        updateDetected = true;
+        notifyUpdate();
+        activateWaitingWorker();
+      }
+
     } catch (error) {
       console.warn(
         "[MARO PWA] Update check failed:",
@@ -150,7 +192,7 @@
     }
   }
 
-  /* =================== 6) WAITING WORKER ================== */
+  /* =================== 7) WAITING WORKER ================== */
 
   function activateWaitingWorker() {
     if (!swRegistration || !swRegistration.waiting) return;
@@ -164,7 +206,7 @@
     });
   }
 
-  /* =================== 7) UPDATE FOUND ==================== */
+  /* =================== 8) UPDATE FOUND ==================== */
 
   function watchInstallingWorker() {
     if (!swRegistration) return;
@@ -176,6 +218,14 @@
 
       console.log("[MARO PWA] New worker found");
 
+      updateDetected = true;
+
+      /*
+        إظهار الإشعار فور اكتشاف الإصدار الجديد
+        وليس بعد اكتمال التثبيت
+      */
+      notifyUpdate();
+
       newWorker.addEventListener("statechange", () => {
         console.log(
           "[MARO PWA] Worker state:",
@@ -186,13 +236,27 @@
           newWorker.state === "installed" &&
           navigator.serviceWorker.controller
         ) {
+          console.log(
+            "[MARO PWA] New version installed successfully"
+          );
+
           activateWaitingWorker();
+        }
+
+        if (newWorker.state === "redundant") {
+          console.warn(
+            "[MARO PWA] New worker installation failed"
+          );
+
+          updateDetected = false;
+          updateNotificationShown = false;
+          hideUpdateNotification();
         }
       });
     });
   }
 
-  /* =================== 8) CONTROLLER CHANGE =============== */
+  /* =================== 9) CONTROLLER CHANGE =============== */
 
   function handleControllerChange() {
     /*
@@ -218,14 +282,18 @@
       "[MARO PWA] New service worker is controlling the page"
     );
 
+    /*
+      في حالة وصول التحديث دون updatefound
+      نضمن ظهور الإشعار
+    */
     notifyUpdate();
 
     window.setTimeout(() => {
       window.location.reload();
-    }, 2500);
+    }, RELOAD_DELAY);
   }
 
-  /* =================== 9) SERVICE WORKER MESSAGES ========= */
+  /* =================== 10) SERVICE WORKER MESSAGES ========= */
 
   function listenToWorkerMessages() {
     navigator.serviceWorker.addEventListener("message", event => {
@@ -254,7 +322,7 @@
     });
   }
 
-  /* =================== 10) REGISTER SERVICE WORKER ========= */
+  /* =================== 11) REGISTER SERVICE WORKER ========= */
 
   async function registerServiceWorker() {
     if (!("serviceWorker" in navigator)) {
@@ -281,7 +349,7 @@
     try {
       /*
         التقاط حالة التحكم قبل التسجيل
-        حتى لا نعيد تحميل الصفحة عند أول تثبيت
+        لمنع إعادة التحميل عند أول تثبيت
       */
       hadController = Boolean(
         navigator.serviceWorker.controller
@@ -310,11 +378,17 @@
       );
 
       /* تفعيل أي نسخة منتظرة */
-      activateWaitingWorker();
+      if (
+        swRegistration.waiting &&
+        navigator.serviceWorker.controller
+      ) {
+        updateDetected = true;
+        notifyUpdate();
+        activateWaitingWorker();
+      }
 
       /*
         الفحص الفوري عند فتح الصفحة
-        لا ننتظر الفحص الدوري
       */
       checkForUpdates();
 
@@ -332,7 +406,11 @@
       });
 
       /* الفحص الدوري كل ساعة */
-      window.setInterval(() => {
+      if (updateIntervalId) {
+        clearInterval(updateIntervalId);
+      }
+
+      updateIntervalId = window.setInterval(() => {
         checkForUpdates();
       }, UPDATE_INTERVAL);
 
@@ -360,7 +438,7 @@
     }
   }
 
-  /* =================== 11) PUBLIC API ====================== */
+  /* =================== 12) PUBLIC API ====================== */
 
   window.MARO_PWA = {
     checkUpdate: checkForUpdates,
@@ -394,7 +472,7 @@
     }
   };
 
-  /* =================== 12) START =========================== */
+  /* =================== 13) START =========================== */
 
   if (document.readyState === "complete") {
     registerServiceWorker();
