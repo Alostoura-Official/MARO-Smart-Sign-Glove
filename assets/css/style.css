@@ -1379,7 +1379,7 @@ footer {
 
     .hero {
         grid-template-columns: 1fr;
-        padding: 55px 22px 15px;
+        padding: 5px 22px 15px;
         text-align: center
     }
 
