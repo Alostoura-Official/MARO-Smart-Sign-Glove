@@ -6,6 +6,7 @@
    SERVICE WORKER — AUTO UPDATE + OFFLINE
    ========================================================= */
 
+
 /* ======================= 1) VERSION ======================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
@@ -15,6 +16,7 @@ const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
 
 const MAX_RUNTIME_ITEMS = 300;
+
 
 /* =================== 2) REQUIRED FILES ==================== */
 /* فشل أي ملف أساسي يمنع تثبيت النسخة الجديدة */
@@ -34,6 +36,7 @@ const REQUIRED_FILES = [
   "./assets/js/quiz.js"
 ];
 
+
 /* ================== 3) SIMULATOR FILES ==================== */
 /* ملفات المحاكي اختيارية ولا تمنع تثبيت الموقع */
 
@@ -47,6 +50,7 @@ const SIMULATOR_FILES = [
   "./simulator/og.jpg",
   "./simulator/twitter.jpg"
 ];
+
 
 /* ==================== 4) APP SHELL ======================== */
 /* الملفات الإضافية التي يتم تخزينها مسبقا */
@@ -122,6 +126,7 @@ const APP_SHELL = [
   "./LICENSE"
 ];
 
+
 /* =================== 5) EXTERNAL HOSTS ==================== */
 /* السماح بالمصادر المعروفة فقط */
 
@@ -137,9 +142,11 @@ function isAllowedExternal(url) {
   const host = url.hostname.toLowerCase();
 
   return ALLOWED_EXTERNAL_HOSTS.some(
-    allowed => host === allowed || host.endsWith("." + allowed)
+    allowed => host === allowed ||
+      host.endsWith("." + allowed)
   );
 }
+
 
 /* ====================== 6) HELPERS ======================== */
 
@@ -177,6 +184,7 @@ function isCacheableResponse(response) {
   );
 }
 
+
 /* ====================== 7) CACHE ========================== */
 
 async function saveResponse(cache, request, response) {
@@ -185,7 +193,11 @@ async function saveResponse(cache, request, response) {
   try {
     await cache.put(request, response.clone());
   } catch (error) {
-    console.warn("[MARO SW] Cache save failed:", request.url, error);
+    console.warn(
+      "[MARO SW] Cache save failed:",
+      request.url,
+      error
+    );
   }
 }
 
@@ -213,15 +225,21 @@ async function trimRuntimeCache() {
   );
 }
 
+
 /* ====================== 8) INSTALL ======================== */
 
 self.addEventListener("install", event => {
+
   event.waitUntil((async () => {
+
     const cache = await caches.open(SHELL_CACHE);
 
     try {
+
       /* تنزيل الملفات الأساسية */
+
       for (const path of REQUIRED_FILES) {
+
         const url = resolveURL(path);
 
         const response = await fetch(url.href, {
@@ -235,11 +253,14 @@ self.addEventListener("install", event => {
         }
 
         await cache.put(url.href, response);
+
       }
 
       console.log("[MARO SW] Required files cached");
 
+
       /* تنزيل الملفات الاختيارية */
+
       const optionalFiles = [
         ...new Set([
           ...APP_SHELL,
@@ -248,7 +269,9 @@ self.addEventListener("install", event => {
       ].filter(path => !REQUIRED_FILES.includes(path));
 
       const results = await Promise.allSettled(
+
         optionalFiles.map(async path => {
+
           const url = resolveURL(path);
 
           if (!isSameOrigin(url)) return;
@@ -262,7 +285,9 @@ self.addEventListener("install", event => {
           }
 
           await cache.put(url.href, response);
+
         })
+
       );
 
       const failed = results.filter(
@@ -276,28 +301,45 @@ self.addEventListener("install", event => {
       );
 
       if (failed.length) {
-        console.warn("[MARO SW] Optional files failed:", failed);
+        console.warn(
+          "[MARO SW] Optional files failed:",
+          failed
+        );
       }
 
-      /* تفعيل النسخة الجديدة تلقائيا بعد اكتمال التثبيت */
-      await self.skipWaiting();
+      /*
+       * لا نستدعي skipWaiting هنا
+       * ينتظر العامل الجديد مقارنة الإصدار في pwa.js
+       */
 
     } catch (error) {
+
       await caches.delete(SHELL_CACHE);
 
-      console.error("[MARO SW] Installation failed:", error);
+      console.error(
+        "[MARO SW] Installation failed:",
+        error
+      );
+
       throw error;
+
     }
+
   })());
+
 });
+
 
 /* ====================== 9) ACTIVATE ======================= */
 
 self.addEventListener("activate", event => {
+
   event.waitUntil((async () => {
+
     const keys = await caches.keys();
 
     /* حذف كاش إصدارات MARO القديمة فقط */
+
     const oldCaches = keys.filter(key =>
       key.startsWith(`${CACHE_PREFIX}-`) &&
       key !== SHELL_CACHE &&
@@ -312,48 +354,73 @@ self.addEventListener("activate", event => {
 
     console.log(`[MARO SW] Active: ${CACHE_VERSION}`);
 
+
+    /* إشعار الصفحات بتفعيل العامل */
+
     const clients = await self.clients.matchAll({
       type: "window",
       includeUncontrolled: true
     });
 
     for (const client of clients) {
+
       client.postMessage({
         type: "MARO_SW_ACTIVATED",
         version: CACHE_VERSION
       });
+
     }
+
   })());
+
 });
+
 
 /* ==================== 10) NETWORK FIRST ================== */
 /* صفحات HTML */
 
 async function networkFirst(request) {
+
   try {
+
     const response = await fetch(request);
 
     if (response.ok) {
+
       const cache = await caches.open(RUNTIME_CACHE);
+
       await saveResponse(cache, request, response);
+
     }
 
     return response;
 
   } catch (error) {
+
     /* الصفحة المطلوبة أولا */
+
     const cachedPage = await matchCurrentCaches(request);
+
     if (cachedPage) return cachedPage;
 
+
     /* الصفحة الرئيسية كحل بديل */
+
     const indexURL = resolveURL("index.html");
+
     const cachedIndex = await matchCurrentCaches(indexURL.href);
+
     if (cachedIndex) return cachedIndex;
 
+
     /* صفحة عدم الاتصال */
+
     const offlineURL = resolveURL("offline.html");
+
     const cachedOffline = await matchCurrentCaches(offlineURL.href);
+
     if (cachedOffline) return cachedOffline;
+
 
     return new Response("أنت غير متصل بالإنترنت", {
       status: 503,
@@ -361,15 +428,21 @@ async function networkFirst(request) {
         "Content-Type": "text/plain; charset=utf-8"
       }
     });
+
   }
+
 }
+
 
 /* ================= 11) STALE WHILE REVALIDATE ============= */
 /* إرجاع النسخة المخزنة مع تحديثها في الخلفية */
 
 function staleWhileRevalidate(request, event) {
+
   const updatePromise = (async () => {
+
     const cache = await caches.open(RUNTIME_CACHE);
+
     const response = await fetch(request);
 
     if (response.ok) {
@@ -377,11 +450,15 @@ function staleWhileRevalidate(request, event) {
     }
 
     return response;
+
   })().catch(() => null);
 
-  event.waitUntil(updatePromise.then(() => undefined));
+  event.waitUntil(
+    updatePromise.then(() => undefined)
+  );
 
   return (async () => {
+
     const cached = await matchCurrentCaches(request);
 
     if (cached) return cached;
@@ -392,62 +469,83 @@ function staleWhileRevalidate(request, event) {
       "Resource unavailable offline",
       { status: 503 }
     );
+
   })();
+
 }
+
 
 /* ======================= 12) CACHE FIRST ================== */
 /* الصور والخطوط والنماذج والملفات الخارجية */
 
 async function cacheFirst(request) {
+
   const cached = await matchCurrentCaches(request);
+
   if (cached) return cached;
 
   const cache = await caches.open(RUNTIME_CACHE);
 
   try {
+
     const response = await fetch(request);
 
     await saveResponse(cache, request, response);
+
     await trimRuntimeCache();
 
     return response;
 
   } catch (error) {
+
     return new Response("Resource unavailable offline", {
       status: 503
     });
+
   }
+
 }
+
 
 /* ============== 13) NETWORK FIRST RESOURCE ================ */
 
 async function networkFirstResource(request) {
+
   const cache = await caches.open(RUNTIME_CACHE);
 
   try {
+
     const response = await fetch(request);
 
     if (response.ok) {
+
       await saveResponse(cache, request, response);
+
       await trimRuntimeCache();
+
     }
 
     return response;
 
   } catch (error) {
+
     const cached = await matchCurrentCaches(request);
 
     return cached || new Response(
       "Resource unavailable offline",
       { status: 503 }
     );
+
   }
+
 }
+
 
 /* ====================== 14) RANGE SUPPORT ================= */
 /* دعم طلب أجزاء الملفات مثل ملفات 3D */
 
 function parseRange(header, size) {
+
   const match = /^bytes=(\d*)-(\d*)$/.exec(header || "");
 
   if (!match) return null;
@@ -456,6 +554,7 @@ function parseRange(header, size) {
   let end;
 
   if (match[1] === "") {
+
     const suffix = Number(match[2]);
 
     if (!suffix || suffix < 0) return null;
@@ -464,10 +563,13 @@ function parseRange(header, size) {
     end = size - 1;
 
   } else {
+
     start = Number(match[1]);
+
     end = match[2] === ""
       ? size - 1
       : Math.min(Number(match[2]), size - 1);
+
   }
 
   if (
@@ -481,48 +583,73 @@ function parseRange(header, size) {
   }
 
   return { start, end };
+
 }
 
+
 async function createRangeResponse(fullResponse, rangeHeader) {
+
   if (fullResponse.status !== 200) return fullResponse;
 
   const buffer = await fullResponse.arrayBuffer();
+
   const size = buffer.byteLength;
+
   const range = parseRange(rangeHeader, size);
 
   if (!range || range.invalid) {
+
     return new Response(null, {
       status: 416,
       headers: {
         "Content-Range": `bytes */${size}`
       }
     });
+
   }
 
   const { start, end } = range;
+
   const headers = new Headers(fullResponse.headers);
 
   headers.delete("Content-Encoding");
-  headers.set("Accept-Ranges", "bytes");
-  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
-  headers.set("Content-Length", String(end - start + 1));
 
-  return new Response(buffer.slice(start, end + 1), {
-    status: 206,
-    statusText: "Partial Content",
-    headers
-  });
+  headers.set("Accept-Ranges", "bytes");
+
+  headers.set(
+    "Content-Range",
+    `bytes ${start}-${end}/${size}`
+  );
+
+  headers.set(
+    "Content-Length",
+    String(end - start + 1)
+  );
+
+  return new Response(
+    buffer.slice(start, end + 1),
+    {
+      status: 206,
+      statusText: "Partial Content",
+      headers
+    }
+  );
+
 }
 
+
 async function handleRangeRequest(request) {
+
   const fullRequest = new Request(request.url, {
     method: "GET"
   });
 
   try {
+
     let fullResponse = await matchCurrentCaches(fullRequest);
 
     if (!fullResponse) {
+
       const headers = new Headers(request.headers);
 
       headers.delete("Range");
@@ -541,9 +668,17 @@ async function handleRangeRequest(request) {
       fullResponse = await fetch(downloadRequest);
 
       if (fullResponse.status === 200) {
+
         const cache = await caches.open(RUNTIME_CACHE);
-        await saveResponse(cache, fullRequest, fullResponse);
+
+        await saveResponse(
+          cache,
+          fullRequest,
+          fullResponse
+        );
+
       }
+
     }
 
     return await createRangeResponse(
@@ -552,97 +687,176 @@ async function handleRangeRequest(request) {
     );
 
   } catch (error) {
+
     return new Response("Range resource unavailable offline", {
       status: 503
     });
+
   }
+
 }
+
 
 /* ======================= 15) FETCH ======================== */
 
 self.addEventListener("fetch", event => {
+
   const request = event.request;
 
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+
   const sameOrigin = isSameOrigin(url);
-  const externalAllowed = !sameOrigin && isAllowedExternal(url);
+
+  const externalAllowed =
+    !sameOrigin && isAllowedExternal(url);
+
 
   /* تجاهل المصادر الخارجية غير المصرح بها */
+
   if (!sameOrigin && !externalAllowed) return;
 
+
   /* صفحات HTML */
+
   if (isHtmlRequest(request)) {
+
     event.respondWith(networkFirst(request));
+
     return;
+
   }
+
 
   /* الموارد الخارجية المسموح بها */
+
   if (externalAllowed) {
+
     event.respondWith(cacheFirst(request));
+
     return;
+
   }
 
+
   /* Range للملفات المحلية */
+
   if (
     sameOrigin &&
     request.headers.has("Range") &&
     isMediaAsset(url)
   ) {
+
     event.respondWith(handleRangeRequest(request));
+
     return;
+
   }
 
+
   /* ملفات CSS و JavaScript و JSON و WASM */
+
   if (isStaticAsset(url)) {
+
     event.respondWith(
       staleWhileRevalidate(request, event)
     );
+
     return;
+
   }
+
 
   /* الصور والخطوط وملفات النماذج والوسائط */
+
   if (isMediaAsset(url)) {
+
     event.respondWith(cacheFirst(request));
+
     return;
+
   }
 
+
   /* بقية ملفات الموقع */
-  event.respondWith(networkFirstResource(request));
+
+  event.respondWith(
+    networkFirstResource(request)
+  );
+
 });
+
 
 /* ====================== 16) MESSAGE ======================= */
 
 self.addEventListener("message", event => {
-  if (!event.data) return;
+
+  if (
+    !event.data ||
+    typeof event.data.type !== "string"
+  ) {
+    return;
+  }
+
+
+  /* إرسال إصدار Service Worker */
 
   if (event.data.type === "GET_VERSION") {
-    event.source?.postMessage({
+
+    const message = {
       type: "MARO_SW_VERSION",
       version: CACHE_VERSION
-    });
+    };
+
+    if (event.ports && event.ports[0]) {
+
+      event.ports[0].postMessage(message);
+
+    } else {
+
+      event.source?.postMessage(message);
+
+    }
+
   }
 
-  if (event.data.type === "SKIP_WAITING") {
+
+  /* تفعيل النسخة الجديدة بعد موافقة pwa.js */
+
+  else if (event.data.type === "SKIP_WAITING") {
+
     self.skipWaiting();
+
   }
 
-  if (event.data.type === "CACHE_SIMULATOR") {
+
+  /* تخزين ملفات المحاكي */
+
+  else if (event.data.type === "CACHE_SIMULATOR") {
+
     event.waitUntil((async () => {
+
       const cache = await caches.open(SHELL_CACHE);
 
       const results = await Promise.allSettled(
-        SIMULATOR_FILES.map(async path => {
-          const url = resolveURL(path);
-          const response = await fetch(url.href);
 
-          if (!response.ok) {
+        SIMULATOR_FILES.map(async path => {
+
+          const url = resolveURL(path);
+
+          const response = await fetch(url.href, {
+            cache: "reload"
+          });
+
+          if (!response.ok || response.type === "opaque") {
             throw new Error(`${path} (${response.status})`);
           }
 
           await cache.put(url.href, response);
+
         })
+
       );
 
       const failed = results.filter(
@@ -650,13 +864,24 @@ self.addEventListener("message", event => {
       );
 
       event.source?.postMessage({
+
         type: "MARO_SIMULATOR_CACHE_RESULT",
+
         success: failed.length === 0,
+
         failed: failed.length,
+
         total: SIMULATOR_FILES.length
+
       });
+
     })());
+
   }
+
 });
+
+
+/* ====================== 17) START ======================== */
 
 console.log(`[MARO SW] Loaded ${CACHE_VERSION}`);
