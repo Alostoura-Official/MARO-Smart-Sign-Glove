@@ -10,7 +10,7 @@
 /* ======================= 1) VERSION ======================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V1.3.4";
+const CACHE_VERSION = "MARO-V2.1.1";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
