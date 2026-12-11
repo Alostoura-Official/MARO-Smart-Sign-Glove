@@ -2673,3 +2673,55 @@ footer {
     }
 
 }
+
+/* ================================================================
+   🎥 ترتيب شبكة الكاميرا والمخرجات — الكاميرا على اليمين
+   ================================================================ */
+
+/* الشبكة: الألواح في العمود الأول (يسار) + الكاميرا في العمود الثاني (يمين) */
+.camera-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;   /* الألواح أصغر، الكاميرا أكبر */
+    grid-template-areas: "panels video"; /* الكاميرا على اليمين */
+    gap: 30px;
+    background: var(--cv-surface);
+    border-radius: 20px;
+    border: 1px solid var(--cv-border);
+    padding: 20px;
+    direction: ltr; /* لضمان أن "video" في العمود الفيزيائي الأيمن */
+}
+
+.camera-grid .video-container {
+    grid-area: video;
+}
+
+.camera-grid .cv-panels {
+    grid-area: panels;
+}
+
+/* ترتيب الألواح: المخرجات أولاً ثم التدريب */
+.cv-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.cv-panels .panel:first-child {
+    order: 1;
+}
+
+.cv-panels #trainingPanel {
+    order: 2;
+}
+
+/* على الشاشات الصغيرة: الكاميرا فوق ثم الألواح تحتها */
+@media (max-width: 900px) {
+    .camera-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "video"
+            "panels";
+        padding: 15px;
+        gap: 20px;
+    }
+}
