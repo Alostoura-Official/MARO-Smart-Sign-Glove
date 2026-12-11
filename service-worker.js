@@ -1,4 +1,3 @@
-
 "use strict";
 
 /* =========================================================
@@ -10,7 +9,7 @@
 /* ======================= 1) VERSION ======================= */
 
 const CACHE_PREFIX = "maro-smart-sign-glove";
-const CACHE_VERSION = "MARO-V2.1.5";
+const CACHE_VERSION = "MARO-V2.1.6";
 
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
@@ -32,8 +31,7 @@ const REQUIRED_FILES = [
 
   "./assets/js/app.js",
   "./assets/js/camera.js",
-  "./assets/js/pwa.js",
-  "./assets/js/quiz.js"
+  "./assets/js/pwa.js"
 ];
 
 
@@ -41,14 +39,19 @@ const REQUIRED_FILES = [
 /* ملفات المحاكي اختيارية ولا تمنع تثبيت الموقع */
 
 const SIMULATOR_FILES = [
-  "./simulator/",
   "./simulator/index.html",
   "./simulator/main.js",
   "./simulator/style.css",
-  "./simulator/hand.glb",
-  "./simulator/3.jpg",
-  "./simulator/og.jpg",
-  "./simulator/twitter.jpg"
+  "./simulator/public/hand.glb",
+  "./simulator/public/3.jpg",
+  "./simulator/public/og.jpg",
+  "./simulator/public/twitter.jpg",
+  "./simulator/assets/0.png",
+  "./simulator/assets/01.png",
+  "./simulator/assets/2.png",
+  "./simulator/assets/3.png",
+  "./simulator/assets/4.png",
+  "./simulator/assets/5.png"
 ];
 
 
@@ -63,6 +66,7 @@ const APP_SHELL = [
   "./assets/icons/favicon-32.png",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
+  "./assets/icons/icon-512.ico",
   "./assets/icons/icon-maskable-512.png",
 
   /* Project Images */
@@ -84,8 +88,9 @@ const APP_SHELL = [
   "./assets/images/flex-sensor-gloves.jpg",
   "./assets/images/breadboard.png",
   "./assets/images/5x-2.2-inch-flex-sensors-electronic-glove.jpg",
-  "./assets/images/jumper-wires-connection-set (1).jpg",
-  "./assets/images/jumper-wires-connection-set (2).jpg",
+  "./assets/images/jumper-wires-connection-set-1.jpg",
+  "./assets/images/jumper-wires-connection-set-2.jpg",
+  "./assets/images/2x16-lcd-display-mavi-353c.jpg",
 
   /* Wiring & Circuit Designs */
   "./assets/images/flex-sensor-arduino-wiring.jpg",
@@ -108,7 +113,15 @@ const APP_SHELL = [
   "./docs/scientific-poster.html",
 
   /* Firmware & Hardware */
-  "./firmware/MARO_Smart_Sign_Glove.ino",
+  "./firmware/Arduino/Maro_Ar/Maro_Ar.ino",
+  "./firmware/Arduino/Maro_En/Maro_En.ino",
+  "./firmware/Arduino/Auto_Calibration/Auto_Calibration.ino",
+  "./firmware/Arduino/Flex_Sensors_Reading_Test/Flex_Sensors_Reading_Test.ino",
+  "./firmware/Arduino/Hardware_Test/Hardware_Test.ino",
+  "./firmware/Arduino/libraries/MaroArabic/MaroArabic.h",
+  "./firmware/MARO_Smart_Sign_Glove.obj",
+  "./firmware/MARO_Smart_Sign_Glove_ESP32.ino",
+
   "./hardware/جدول_التوصيلات.md",
   "./hardware/قائمة_المكونات.md",
 
@@ -234,11 +247,14 @@ self.addEventListener("install", event => {
 
     const cache = await caches.open(SHELL_CACHE);
 
-    try {
+    /* ---------- الملفات الأساسية (متسامحة) ---------- */
 
-      /* تنزيل الملفات الأساسية */
+    let requiredCached = 0;
+    let requiredFailed = 0;
 
-      for (const path of REQUIRED_FILES) {
+    for (const path of REQUIRED_FILES) {
+
+      try {
 
         const url = resolveURL(path);
 
@@ -247,83 +263,85 @@ self.addEventListener("install", event => {
         });
 
         if (!response.ok || response.type === "opaque") {
-          throw new Error(
-            `Required file failed: ${path} (${response.status})`
+          console.warn(
+            `[MARO SW] Required file missing: ${path} (${response.status})`
           );
+          requiredFailed++;
+          continue;
+        }
+
+        await cache.put(url.href, response);
+        requiredCached++;
+
+      } catch (error) {
+
+        console.warn(
+          `[MARO SW] Required file failed: ${path}`,
+          error
+        );
+        requiredFailed++;
+
+      }
+
+    }
+
+    console.log(
+      `[MARO SW] Required: ${requiredCached}/${REQUIRED_FILES.length} cached, ${requiredFailed} failed`
+    );
+
+
+    /* ---------- الملفات الاختيارية ---------- */
+
+    const optionalFiles = [
+      ...new Set([
+        ...APP_SHELL,
+        ...SIMULATOR_FILES
+      ])
+    ].filter(path => !REQUIRED_FILES.includes(path));
+
+    const results = await Promise.allSettled(
+
+      optionalFiles.map(async path => {
+
+        const url = resolveURL(path);
+
+        if (!isSameOrigin(url)) return;
+
+        const response = await fetch(url.href, {
+          cache: "reload"
+        });
+
+        if (!response.ok || response.type === "opaque") {
+          throw new Error(`${path} (${response.status})`);
         }
 
         await cache.put(url.href, response);
 
-      }
+      })
 
-      console.log("[MARO SW] Required files cached");
+    );
 
+    const failed = results.filter(
+      result => result.status === "rejected"
+    );
 
-      /* تنزيل الملفات الاختيارية */
+    console.log(
+      `[MARO SW] Optional cache: ${
+        optionalFiles.length - failed.length
+      }/${optionalFiles.length}`
+    );
 
-      const optionalFiles = [
-        ...new Set([
-          ...APP_SHELL,
-          ...SIMULATOR_FILES
-        ])
-      ].filter(path => !REQUIRED_FILES.includes(path));
-
-      const results = await Promise.allSettled(
-
-        optionalFiles.map(async path => {
-
-          const url = resolveURL(path);
-
-          if (!isSameOrigin(url)) return;
-
-          const response = await fetch(url.href, {
-            cache: "reload"
-          });
-
-          if (!response.ok || response.type === "opaque") {
-            throw new Error(`${path} (${response.status})`);
-          }
-
-          await cache.put(url.href, response);
-
-        })
-
+    if (failed.length) {
+      console.warn(
+        "[MARO SW] Optional files failed:",
+        failed.map(f => f.reason?.message || f.reason)
       );
-
-      const failed = results.filter(
-        result => result.status === "rejected"
-      );
-
-      console.log(
-        `[MARO SW] Optional cache: ${
-          optionalFiles.length - failed.length
-        }/${optionalFiles.length}`
-      );
-
-      if (failed.length) {
-        console.warn(
-          "[MARO SW] Optional files failed:",
-          failed
-        );
-      }
-
-      /*
-       * لا نستدعي skipWaiting هنا
-       * ينتظر العامل الجديد مقارنة الإصدار في pwa.js
-       */
-
-    } catch (error) {
-
-      await caches.delete(SHELL_CACHE);
-
-      console.error(
-        "[MARO SW] Installation failed:",
-        error
-      );
-
-      throw error;
-
     }
+
+    /*
+     * لا نستدعي skipWaiting هنا
+     * ينتظر العامل الجديد مقارنة الإصدار في pwa.js
+     */
 
   })());
 
@@ -404,15 +422,6 @@ async function networkFirst(request) {
     if (cachedPage) return cachedPage;
 
 
-    /* الصفحة الرئيسية كحل بديل */
-
-    const indexURL = resolveURL("index.html");
-
-    const cachedIndex = await matchCurrentCaches(indexURL.href);
-
-    if (cachedIndex) return cachedIndex;
-
-
     /* صفحة عدم الاتصال */
 
     const offlineURL = resolveURL("offline.html");
@@ -420,6 +429,15 @@ async function networkFirst(request) {
     const cachedOffline = await matchCurrentCaches(offlineURL.href);
 
     if (cachedOffline) return cachedOffline;
+
+
+    /* الصفحة الرئيسية كحل أخير */
+
+    const indexURL = resolveURL("index.html");
+
+    const cachedIndex = await matchCurrentCaches(indexURL.href);
+
+    if (cachedIndex) return cachedIndex;
 
 
     return new Response("أنت غير متصل بالإنترنت", {
@@ -530,7 +548,6 @@ async function networkFirstResource(request) {
   } catch (error) {
 
     const cached = await matchCurrentCaches(request);
-
     return cached || new Response(
       "Resource unavailable offline",
       { status: 503 }
