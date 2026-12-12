@@ -1674,7 +1674,7 @@ footer {
     overflow: hidden;
     background: #000;
     border: 2px solid var(--cv-border);
-    min-height: 400px;
+    min-height: 360px;
     display: flex;
     align-items: center;
     justify-content: center;
