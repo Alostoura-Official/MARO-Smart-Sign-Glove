@@ -1596,11 +1596,9 @@ footer {
     }
 }
 
-
 /* ================================================================
    🎥 قسم محاكاة الكاميرا والتعرف على الإشارات
    ================================================================ */
-
 .cv-section {
     --cv-bg: #0a0f1d;
     --cv-surface: #121b2f;
@@ -1611,15 +1609,10 @@ footer {
     --cv-text: #e2e8f0;
     --cv-text-muted: #94a3b8;
     --cv-border: rgba(255, 255, 255, 0.08);
-
     background: linear-gradient(180deg, var(--cv-bg), #0d1526);
     color: var(--cv-text);
     font-family: 'Cairo', sans-serif;
 }
-
-/* ================================================================
-   عنوان القسم
-   ================================================================ */
 
 .cv-section .section-heading {
     text-align: center;
@@ -1635,10 +1628,6 @@ footer {
     max-width: 760px;
     margin: 0 auto;
 }
-
-/* ================================================================
-   شارة حالة الكاميرا
-   ================================================================ */
 
 .cv-badge {
     display: inline-flex;
@@ -1668,66 +1657,46 @@ footer {
     100% { opacity: 1; }
 }
 
-/* ================================================================
-   تخطيط الكاميرا ولوحات التحكم
-   ================================================================ */
-
 .camera-grid {
     display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    align-items: stretch;
+    grid-template-columns: 1.5fr 1fr ;       
+    align-items: stretch;                   
     gap: 30px;
     background: var(--cv-surface);
     border-radius: 20px;
     border: 1px solid var(--cv-border);
     padding: 2px;
+                       
 }
-
-/* ================================================================
-   🎥 حاوية الكاميرا - الحفاظ على الحجم الأصلي
-   ================================================================ */
-
 .video-container {
     position: relative;
-    width: 100%;
-    min-height: 400px;
     border-radius: 15px;
     overflow: hidden;
     background: #000;
     border: 2px solid var(--cv-border);
+    min-height: 400px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-sizing: border-box;
 }
-
-/* الفيديو يملأ الحاوية بالكامل */
 
 .video-container video {
+    width: 100%;
+    height: auto;
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
     z-index: 1;
-    display: block;
 }
-
-/* طبقة التعرف على الإشارات */
 
 .video-container canvas {
+    width: 100%;
+    height: auto;
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
     z-index: 2;
-    pointer-events: none;
 }
-
-/* رسالة انتظار تشغيل الكاميرا */
 
 .video-placeholder {
     color: var(--cv-text-muted);
@@ -1742,10 +1711,6 @@ footer {
     margin-bottom: 8px;
     color: var(--cv-text);
 }
-
-/* ================================================================
-   لوحات التحكم
-   ================================================================ */
 
 .cv-panels {
     display: flex;
@@ -1769,10 +1734,6 @@ footer {
     padding-bottom: 10px;
     color: var(--cv-text);
 }
-
-/* ================================================================
-   شاشة OLED
-   ================================================================ */
 
 .oled-screen {
     background: #050a0f;
@@ -1803,10 +1764,6 @@ footer {
     margin-top: 8px;
 }
 
-/* ================================================================
-   حالة النظام
-   ================================================================ */
-
 .status-box {
     background: rgba(0, 230, 118, 0.1);
     border: 1px solid var(--cv-success);
@@ -1822,10 +1779,6 @@ footer {
     border-color: var(--cv-danger);
     color: var(--cv-danger);
 }
-
-/* ================================================================
-   الأزرار
-   ================================================================ */
 
 .cv-btn {
     padding: 5px 5px;
@@ -1857,10 +1810,6 @@ footer {
     color: #fff;
 }
 
-/* ================================================================
-   إدخال بيانات التدريب
-   ================================================================ */
-
 .train-input-group {
     display: flex;
     gap: 10px;
@@ -1881,10 +1830,6 @@ footer {
     border-color: var(--cv-primary);
 }
 
-/* ================================================================
-   وضع التدريب
-   ================================================================ */
-
 .training-active {
     animation: cv-trainingPulse 1s infinite;
 }
@@ -1894,10 +1839,6 @@ footer {
     50% { border-color: var(--cv-primary); }
     100% { border-color: var(--cv-success); }
 }
-
-/* ================================================================
-   الملاحظات
-   ================================================================ */
 
 .cv-note {
     font-size: 12px;
@@ -1924,10 +1865,6 @@ footer {
     font-size: 10px;
 }
 
-/* ================================================================
-   التحذيرات
-   ================================================================ */
-
 .cv-warning {
     margin-top: 20px;
     padding: 14px 18px;
@@ -1942,17 +1879,11 @@ footer {
     color: var(--cv-danger);
 }
 
-/* ================================================================
-   📱 التجاوب مع الشاشات المختلفة
-   ================================================================ */
-
 @media (max-width: 900px) {
     .camera-grid {
         grid-template-columns: 1fr;
     }
 }
-
-
 
 /* ================================================================
    ✋ إدارة الإشارات المسجلة والتحكم بها
